@@ -60,6 +60,10 @@ details.unit>summary .d{font-size:14px;color:var(--mute);white-space:nowrap}
 .item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;margin-top:8px;align-items:center}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px;align-items:center}
 .line3{display:grid;grid-template-columns:170px minmax(0,1fr) 130px auto;gap:8px;margin-bottom:8px;align-items:center}
+.line4{display:grid;grid-template-columns:170px minmax(0,1fr) 120px auto;gap:8px;margin-bottom:8px;align-items:center}
+.line5{display:grid;grid-template-columns:160px 160px minmax(0,1fr) auto auto;gap:8px;margin-bottom:8px;align-items:end}
+.line5 .f{margin:0}
+.line5:has(>:nth-child(4):last-child){grid-template-columns:160px 160px minmax(0,1fr) auto}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .thumb{width:100%;max-width:220px;aspect-ratio:4/3;border-radius:10px;background:var(--sand) center/cover;margin-top:8px}
 .locked{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--sand)}
@@ -67,7 +71,10 @@ details.unit>summary .d{font-size:14px;color:var(--mute);white-space:nowrap}
 .hide{display:none!important}
 @media(max-width:640px){
  .row{grid-template-columns:1fr}
- .lhead,.item,.line3{grid-template-columns:1fr}
+ .lhead,.item,.line3,.line4,.line5,.line5:has(>:nth-child(4):last-child){grid-template-columns:1fr}
+ .line4,.line5{padding-bottom:10px;border-bottom:1px dashed var(--line)}
+ .line5,.line5:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+ .line5>:nth-child(n+3){grid-column:1/-1}
  .item{padding-top:8px;border-top:1px dashed var(--line)}
  details.unit>summary{flex-wrap:wrap}
 }
@@ -131,7 +138,7 @@ function viewLogin(err) {
       S.sha = j.sha;
       try { S.data = await decryptData(JSON.parse(b64ToUtf8(j.content)), S.password); }
       catch { return viewLogin('הסיסמה שגויה.'); }
-      await loadImgs(); viewEditor();
+      normalize(S.data); await loadCal(); await loadImgs(); viewEditor();
     } catch { viewLogin('אין חיבור לאינטרנט, או ש-GitHub לא זמין כרגע.'); }
   });
 }
@@ -161,10 +168,27 @@ function viewSetup(err) {
     try { d = JSON.parse(await document.getElementById('df').files[0].text()); } catch { return viewSetup('הקובץ שנבחר הוא לא קובץ נתונים תקין.'); }
     if (!Array.isArray(d.units)) return viewSetup('בקובץ הזה אין רשימת פרקים.');
     S.password = p1; S.data = d; S.sha = null;
-    await loadImgs();
+    normalize(S.data); await loadCal(); await loadImgs();
     if (await save('הגדרה ראשונה של האתר')) viewEditor();
     else viewSetup(S.msg?.text);
   });
+}
+
+// Old data kept quizzes as bare dates; the editor works with {d, t, k} (k: quiz | task).
+function normalize(d) {
+  for (const u of d.units || []) u.quiz = (u.quiz || []).map(q => typeof q === 'string' ? { d: q, t: '', k: 'quiz' } : q);
+}
+
+// Holidays are public (calendar.json, not encrypted). While editing they live in data.__cal and are saved separately.
+async function loadCal() {
+  S.calSha = null; S.calOrig = '';
+  let cal = { holidays: [], events: [] };
+  try {
+    const r = await api('/contents/calendar.json?ref=main');
+    if (r.ok) { const j = await r.json(); S.calSha = j.sha; cal = JSON.parse(b64ToUtf8(j.content)); }
+  } catch {}
+  cal.holidays ||= []; cal.events ||= [];
+  S.data.__cal = cal; S.calOrig = JSON.stringify(cal);
 }
 
 async function loadImgs() {
@@ -182,8 +206,9 @@ const parentOf = p => { const ks = p.split('.'); return [ks.slice(0, -1).join('.
 const TPL = {
   unit: () => ({ id: 'u' + Date.now().toString(36), name: 'פרק חדש', color: '#3f6b8c', start: '', end: '', quiz: [], tag: '', big: '', skills: [], lessons: [] }),
   lesson: () => ({ date: '', title: '', items: [] }),
-  item: () => ['', ''], quiz: () => '',
-  mark: () => ({ d: '', t: '', k: 'hol' }), note: () => ({ title: '', text: '' }),
+  item: () => ['', ''], quiz: () => ({ d: '', t: '', k: 'quiz' }),
+  mark: () => ({ d: '', end: '', t: '', k: 'hol' }), note: () => ({ title: '', text: '' }),
+  hol: () => ({ name: '', start: '', end: '' }), event: () => ({ d: '', t: '' }),
   extra: () => ({ name: '', color: '#8a3f75', start: '', end: '' }),
 };
 function markDirty() { S.dirty = true; S.msg = null; const st = document.getElementById('st'); if (st) { st.textContent = 'יש שינויים שלא נשמרו'; st.className = 'st dirty'; } }
@@ -228,9 +253,12 @@ function unitHtml(u, i) {
       <div class="row">${inp(p + '.skills', 'מיומנויות שנתרגל', { lines: 1, help: 'מיומנות אחת בכל שורה' })}${inp(p + '.note', 'הערה בתחתית הפרק (לא חובה)', { area: 1 })}</div>
       <div class="row">${imgSelect(p + '.img', 'תמונת הפרק')}
         <div><label>חומר קריאה (כפתור בצד)</label>${inp(p + '.book.0', '', { ph: 'שם הכפתור' })}<div style="height:8px"></div>${inp(p + '.book.1', '', { ph: 'קישור https://...', ltr: 1, type: 'url' })}</div></div>
-      <h4 class="sub">בחנים ומטלות (יהלום בגאנט)</h4>
-      ${(u.quiz || []).map((q, k) => `<div class="line">${inp(`${p}.quiz.${k}`, '', { type: 'date' })}${btn('הסרה', 'del', `${p}.quiz.${k}`, 'sm del')}</div>`).join('')}
-      ${btn('+ בוחן', 'push', p + '.quiz', 'sm ghost', 'data-tpl="quiz"')}
+      <h4 class="sub">בחנים ומטלות</h4>
+      <p class="help">מופיעים בגאנט (בוחן = יהלום, מטלה = עיגול) וברשימת "מה לפנינו".</p>
+      ${(u.quiz || []).map((q, k) => `<div class="line4">${inp(`${p}.quiz.${k}.d`, '', { type: 'date' })}${inp(`${p}.quiz.${k}.t`, '', { ph: 'שם (לא חובה), למשל: מטלת סיכום' })}
+        <select data-p="${p}.quiz.${k}.k" aria-label="סוג"><option value="quiz" ${q.k !== 'task' ? 'selected' : ''}>בוחן</option><option value="task" ${q.k === 'task' ? 'selected' : ''}>מטלה</option></select>
+        ${btn('הסרה', 'del', `${p}.quiz.${k}`, 'sm del')}</div>`).join('')}
+      ${btn('+ בוחן או מטלה', 'push', p + '.quiz', 'sm ghost', 'data-tpl="quiz"')}
       <h4 class="sub">שיעורים</h4>
       <p class="help">הקישורים של כל שיעור נפתחים לתלמידים בבוקר של תאריך השיעור.</p>
       ${lessons}
@@ -243,11 +271,21 @@ function unitHtml(u, i) {
 
 function calendarHtml() {
   const d = S.data;
-  return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">אירועים בלוח</h3><p class="help">חגים, ימים בלי שיעור ומועדים. מופיעים מתחת לגאנט.</p>
-    ${(d.marks || []).map((m, i) => `<div class="line3">${inp(`marks.${i}.d`, '', { type: 'date' })}${inp(`marks.${i}.t`, '', { ph: 'למשל: חנוכה – אין שיעור' })}
-      <select data-p="marks.${i}.k" aria-label="סוג"><option value="hol" ${m.k === 'hol' ? 'selected' : ''}>חופשה</option><option value="due" ${m.k === 'due' ? 'selected' : ''}>מועד</option></select>
+  const cal = d.__cal || { holidays: [], events: [] };
+  return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">חגים וחופשות</h3>
+    <p class="help">לוח החופשות של משרד החינוך לחטיבות הביניים. מופיע בגאנט כפס כחול וברשימת "מה לפנינו". יום אחד: משאירים את "עד" ריק.</p>
+    ${cal.holidays.map((h, i) => `<div class="line5">${inp(`__cal.holidays.${i}.start`, 'מתאריך', { type: 'date' })}${inp(`__cal.holidays.${i}.end`, 'עד תאריך', { type: 'date' })}${inp(`__cal.holidays.${i}.name`, 'שם', { ph: 'שם החג או החופשה' })}
+      ${btn('הסרה', 'del', `__cal.holidays.${i}`, 'sm del')}</div>`).join('')}
+    ${btn('+ חג או חופשה', 'push', '__cal.holidays', 'sm ghost', 'data-tpl="hol"')}
+    <h4 class="sub">אירועי בית ספר</h4>
+    ${cal.events.map((e, i) => `<div class="line4">${inp(`__cal.events.${i}.d`, '', { type: 'date' })}${inp(`__cal.events.${i}.t`, '', { ph: 'למשל: סיום שנת הלימודים' })}<span></span>
+      ${btn('הסרה', 'del', `__cal.events.${i}`, 'sm del')}</div>`).join('')}
+    ${btn('+ אירוע', 'push', '__cal.events', 'sm ghost', 'data-tpl="event"')}</div>
+  <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">מועדים וימים בלי שיעור</h3><p class="help">למשל הזנת ציונים, או יום שבו אין שיעור היסטוריה. "עד" לא חובה.</p>
+    ${(d.marks || []).map((m, i) => `<div class="line5">${inp(`marks.${i}.d`, 'מתאריך', { type: 'date' })}${inp(`marks.${i}.end`, 'עד תאריך', { type: 'date' })}${inp(`marks.${i}.t`, 'מה', { ph: 'למשל: אין שיעור – טיול שכבה' })}
+      <select data-p="marks.${i}.k" aria-label="סוג"><option value="hol" ${m.k === 'hol' ? 'selected' : ''}>אין שיעור</option><option value="due" ${m.k === 'due' ? 'selected' : ''}>מועד</option></select>
       ${btn('הסרה', 'del', `marks.${i}`, 'sm del')}</div>`).join('')}
-    ${btn('+ אירוע', 'push', 'marks', 'sm ghost', 'data-tpl="mark"')}</div>
+    ${btn('+ מועד', 'push', 'marks', 'sm ghost', 'data-tpl="mark"')}</div>
   <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">הודעות לתלמידים</h3><p class="help">למשל שינוי בלוח. מופיעות ליד האירועים.</p>
     ${(d.notes || []).map((n, i) => `<div class="lesson"><div class="row">${inp(`notes.${i}.title`, 'כותרת (מודגשת)')}<div class="f" style="align-self:end">${btn('מחיקת ההודעה', 'del', `notes.${i}`, 'sm del')}</div></div>${inp(`notes.${i}.text`, 'הטקסט', { area: 1 })}</div>`).join('')}
     ${btn('+ הודעה', 'push', 'notes', 'sm ghost', 'data-tpl="note"')}</div>
@@ -297,7 +335,7 @@ app.addEventListener('change', async e => {
   if (t.id === 'restore') {
     try { const d = JSON.parse(await t.files[0].text()); if (!Array.isArray(d.units)) throw 0;
       if (!confirm('לשחזר מהגיבוי? כל מה שמופיע עכשיו יוחלף (עד שתלחץ על שמירה זה לא משנה את האתר).')) return;
-      S.data = d; markDirty(); S.msg = { ok: true, text: 'הגיבוי נטען. בדוק ולחץ "שמירה ופרסום".' }; viewEditor();
+      d.__cal ||= S.data.__cal; normalize(d); S.data = d; markDirty(); S.msg = { ok: true, text: 'הגיבוי נטען. בדוק ולחץ "שמירה ופרסום".' }; viewEditor();
     } catch { S.msg = { text: 'הקובץ הזה לא נראה כמו גיבוי של האתר.' }; viewEditor(); }
   }
 });
@@ -352,7 +390,9 @@ function validate(d) {
     if (!u.id) u.id = 'u' + i;
     if (ids.has(u.id)) u.id = u.id + '-' + i;
     ids.add(u.id);
-    u.quiz = (u.quiz || []).filter(Boolean);
+    u.quiz = (u.quiz || []).filter(q => q && (typeof q === 'string' || q.d || q.t));
+    for (const q of u.quiz) if (typeof q === 'object' && !q.d) return `בפרק "${n}" יש בוחן או מטלה בלי תאריך.`;
+    u.quiz.sort((a, b) => (a.d || a).localeCompare(b.d || b));
     if (u.book && !u.book[0] && !u.book[1]) delete u.book;
     for (const l of u.lessons || []) {
       if (!l.date) return `בפרק "${n}" יש שיעור בלי תאריך.`;
@@ -362,6 +402,16 @@ function validate(d) {
     (u.lessons || []).sort((a, b) => a.date.localeCompare(b.date));
   }
   d.marks = (d.marks || []).filter(m => m.d || m.t).sort((a, b) => (a.d || '').localeCompare(b.d || ''));
+  for (const m of d.marks) { if (!m.d) return `ל"${m.t}" חסר תאריך.`; if (!m.end || m.end <= m.d) delete m.end; }
+  if (d.__cal) {
+    d.__cal.holidays = d.__cal.holidays.filter(h => h.name || h.start).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+    for (const h of d.__cal.holidays) {
+      if (!h.start) return `לחופשה "${h.name}" חסר תאריך התחלה.`;
+      if (!h.end || h.end < h.start) h.end = h.start;
+    }
+    d.__cal.events = d.__cal.events.filter(e => e.d || e.t).sort((a, b) => (a.d || '').localeCompare(b.d || ''));
+    for (const e of d.__cal.events) if (!e.d) return `לאירוע "${e.t}" חסר תאריך.`;
+  }
   d.notes = (d.notes || []).filter(n => n.title || n.text);
   d.extra = (d.extra || []).filter(x => x.name || x.start);
   return null;
@@ -371,7 +421,14 @@ async function save(message) {
   const bad = validate(S.data);
   if (bad) { S.msg = { text: bad }; return false; }
   try {
-    const box = await encryptData(S.data, S.password);
+    const { __cal, ...secret } = S.data;
+    if (__cal && JSON.stringify(__cal) !== S.calOrig) {
+      const rc = await api('/contents/calendar.json', { method: 'PUT', body: JSON.stringify({
+        message: 'עדכון חגים וחופשות', branch: 'main', content: utf8ToB64(JSON.stringify(__cal, null, 1) + '\n'), ...(S.calSha ? { sha: S.calSha } : {}) }) });
+      if (!rc.ok) { S.msg = { text: rc.status === 409 || rc.status === 422 ? 'לוח החופשות השתנה ממכשיר אחר. צא והיכנס מחדש.' : 'שמירת לוח החופשות נכשלה. נסה שוב.' }; return false; }
+      S.calSha = (await rc.json()).content.sha; S.calOrig = JSON.stringify(__cal);
+    }
+    const box = await encryptData(secret, S.password);
     const r = await api(`/contents/${FILE}`, { method: 'PUT', body: JSON.stringify({
       message, branch: 'main', content: utf8ToB64(JSON.stringify(box)), ...(S.sha ? { sha: S.sha } : {}) }) });
     if (r.status === 409 || r.status === 422) { S.msg = { text: 'הנתונים השתנו ממכשיר אחר מאז שנכנסת. כדאי להוריד גיבוי, לצאת ולהיכנס מחדש.' }; return false; }
