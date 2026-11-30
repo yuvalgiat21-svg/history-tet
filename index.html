@@ -107,8 +107,14 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .key{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none}
 .key i{width:12px;height:12px;border-radius:4px;flex:none}
 .offk{background:var(--hol);border:1px solid var(--holInk)}
-.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-.wk{aspect-ratio:4/5;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:110px;position:relative}
+.months{display:grid;gap:14px}
+.month{background:color-mix(in srgb,var(--soft) 55%,var(--card));border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px}
+.month.cur{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.month h3{font-size:19px;margin:0 2px 10px;display:flex;align-items:center;gap:8px}
+.month h3::before{content:'';width:6px;height:20px;border-radius:3px;background:var(--navy)}
+.month.cur h3::before{background:var(--accent)}
+.weeks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wk{aspect-ratio:5/4;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:110px;position:relative}
 .wk.has{background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 35%,var(--line))}
 .wk.tint{background:color-mix(in srgb,var(--c) 5%,var(--card));border-color:color-mix(in srgb,var(--c) 22%,var(--line))}
 .wk.nol{background:repeating-linear-gradient(135deg,var(--soft) 0 9px,var(--card) 9px 18px)}
@@ -132,7 +138,8 @@ a.wl:hover b{text-decoration:underline}
 .woff{margin:auto;text-align:center;color:var(--holInk);padding:8px}
 .woff b{display:block;font-size:17px;font-weight:800}
 .woff span{font-size:12.5px;font-weight:700}
-@media(max-width:1100px){.weeks{grid-template-columns:repeat(4,minmax(0,1fr))}.wk{aspect-ratio:1/1}}
+@media(max-width:1100px){.wk{aspect-ratio:1/1}}
+@media(max-width:860px){.weeks{grid-template-columns:repeat(3,minmax(0,1fr))}.wk{aspect-ratio:auto;min-height:150px}}
 @media(max-width:600px){.weeks{grid-template-columns:repeat(2,minmax(0,1fr))}.wk{aspect-ratio:auto;min-height:150px}}
 
 .tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;display:inline-block;line-height:1.5}
@@ -314,8 +321,7 @@ function calendar() {
   // the weekday history is usually taught on (most common lesson weekday)
   const cnt = [0,0,0,0,0,0,0]; UNITS.forEach(u => (u.lessons || []).forEach(l => cnt[P(l.date).getDay()]++));
   const LDAY = cnt.indexOf(Math.max(...cnt));
-  const cells = [];
-  let prevMonth = -1;
+  const months = [];                                   // [{key, label, cells}] – a week belongs to the month of its lesson day
   for (let ws = first; ws <= lastDay; ws = addDays(ws, 7)) {
     const we = addDays(ws, 6), inWeek = s => s >= ws && s <= we;
     const schoolDays = [0, 1, 2, 3, 4].map(k => addDays(ws, k));
@@ -329,12 +335,10 @@ function calendar() {
     const offAny = !lessons.length && HOLS.some(h => lessonDay >= h.start && lessonDay <= (h.end || h.start)); // the usual lesson day fell in a vacation
     const noLesson = !lessons.length && !offAny && MARKS.find(m => m.k === 'hol' && m.d && lessonDay >= m.d && lessonDay <= (m.end || m.d)); // e.g. teacher on reserve duty
     const isNow = T >= ws && T <= we;
-    const m = P(we).getMonth(), monthName = m !== prevMonth ? MONTHS[m] : '';
-    prevMonth = m;
     const cls = ['wk', fullOff || offAny ? 'off' : noLesson ? 'nol' : topic ? 'has' : span ? 'tint' : '', isNow ? 'now' : '', we < T ? 'past' : '', lessons.length > 1 ? 'multi' : ''].filter(Boolean).join(' ');
     let html = `<div class="${cls}"${span && !fullOff && !offAny ? ` style="--c:${esc(span.color)}"` : ''}${isNow ? ' id="thisweek"' : ''}>`;
     if (topic && !fullOff) html += `<div class="wtop" title="${esc(topic.name)}">${esc(topic.name)}</div>`;
-    html += `<div class="wd"><span>${isNow ? 'השבוע' : `${fmt(ws)}–${fmt(we)}`}</span>${monthName ? `<b>${monthName}</b>` : ''}</div>`;
+    html += `<div class="wd"><span>${isNow ? 'השבוע' : `${fmt(ws)}–${fmt(we)}`}</span></div>`;
     if (fullOff || offAny) html += `<div class="woff"><b>חופש</b><span>${esc(hols.map(h => h.name).join(' · '))}</span></div>`;
     else if (noLesson) html += `<div class="woff"><b>אין שיעור</b><span>${esc(noLesson.t.replace(/^אין שיעור\s*[–-]\s*/, ''))}</span></div>`;
     lessons.forEach(l => html += `<a class="wl" href="#p-${esc(l.u.id)}" title="${esc(l.title)}"><b>${esc(l.title)}</b><span>יום ${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</span></a>`);
@@ -342,11 +346,14 @@ function calendar() {
     if (!fullOff && !offAny) hols.forEach(h => chips.push(`<span class="tag hol">חופש · ${esc(h.name)}</span>`));
     tasks.forEach(q => chips.push(`<span class="tag ${q.k}">${TAGS[q.k]} ${fmt(q.d)}</span>`));
     if (chips.length) html += `<div class="wfoot">${chips.join('')}</div>`;
-    cells.push(html + '</div>');
+    const md = P(lessonDay), key = md.getFullYear() * 12 + md.getMonth();
+    if (months.at(-1)?.key !== key) months.push({ key, label: `${MONTHS[md.getMonth()]} ${md.getFullYear()}`, cells: [], now: false });
+    months.at(-1).cells.push(html + '</div>');
+    if (isNow) months.at(-1).now = true;
   }
   return `<div class="sec-h"><h2>יומן השנה</h2><p>כל משבצת היא שבוע · השבוע הנוכחי במסגרת אדומה</p></div>
   <div class="keys">${rows.map(u => `<a ${u.n ? `href="#p-${esc(u.id)}"` : ''} class="key"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</a>`).join('')}<span class="key"><i class="offk"></i>חופש</span></div>
-  <div class="weeks">${cells.join('')}</div>`;
+  <div class="months">${months.map(mo => `<section class="month${mo.now ? ' cur' : ''}"><h3>${mo.label}</h3><div class="weeks">${mo.cells.join('')}</div></section>`).join('')}</div>`;
 }
 
 /* ---------- router ---------- */
