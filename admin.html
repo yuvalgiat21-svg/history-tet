@@ -151,6 +151,9 @@ function viewSetup(err) {
     </form></div>`;
   document.getElementById('sf').addEventListener('submit', async e => {
     e.preventDefault();
+    const go = document.getElementById('go');
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = 'שומר...';
     const p1 = document.getElementById('p1').value, p2 = document.getElementById('p2').value;
     if (p1.length < 12) return viewSetup('הסיסמה קצרה מדי. צריך לפחות 12 תווים.');
     if (p1 !== p2) return viewSetup('שתי הסיסמאות לא זהות.');
