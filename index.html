@@ -110,6 +110,7 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .wk{aspect-ratio:4/5;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:110px;position:relative}
 .wk.has{background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 35%,var(--line))}
+.wk.tint{background:color-mix(in srgb,var(--c) 5%,var(--card));border-color:color-mix(in srgb,var(--c) 22%,var(--line))}
 .wk.off{background:repeating-linear-gradient(135deg,var(--hol) 0 9px,color-mix(in srgb,var(--hol) 65%,var(--card)) 9px 18px);border-color:var(--holInk)}
 .wk.past{opacity:.55}
 .wk.now{outline:3px solid var(--accent);outline-offset:2px;opacity:1}
@@ -308,6 +309,9 @@ function calendar() {
   const first = addDays(D.start, -P(D.start).getDay());           // weeks run Sunday–Saturday
   const lastDay = addDays(D.start, D.weeks * 7 - 1);
   const rows = [...UNITS.map((u, i) => ({ ...u, n: i + 1 })), ...EXTRA.filter(x => x.start && x.end)];
+  // the weekday history is usually taught on (most common lesson weekday)
+  const cnt = [0,0,0,0,0,0,0]; UNITS.forEach(u => (u.lessons || []).forEach(l => cnt[P(l.date).getDay()]++));
+  const LDAY = cnt.indexOf(Math.max(...cnt));
   const cells = [];
   let prevMonth = -1;
   for (let ws = first; ws <= lastDay; ws = addDays(ws, 7)) {
@@ -317,18 +321,21 @@ function calendar() {
     const tasks = UNITS.flatMap(u => tasksOf(u).filter(q => inWeek(q.d)));
     const hols = HOLS.filter(h => h.start <= we && (h.end || h.start) >= ws);
     const fullOff = hols.length && schoolDays.every(d => HOLS.some(h => d >= h.start && d <= (h.end || h.start)));
-    const topic = lessons[0]?.u || rows.find(u => u.start <= we && u.end >= ws);
+    const topic = lessons[0]?.u || null;                 // topic text only when a lesson took place
+    const span = topic || rows.find(u => u.start <= we && u.end >= ws); // colour hint for weeks between lessons
+    const lessonDay = addDays(ws, LDAY);
+    const offAny = !lessons.length && HOLS.some(h => lessonDay >= h.start && lessonDay <= (h.end || h.start)); // the usual lesson day fell in a vacation
     const isNow = T >= ws && T <= we;
     const m = P(we).getMonth(), monthName = m !== prevMonth ? MONTHS[m] : '';
     prevMonth = m;
-    const cls = ['wk', fullOff ? 'off' : topic ? 'has' : '', isNow ? 'now' : '', we < T ? 'past' : '', lessons.length > 1 ? 'multi' : ''].filter(Boolean).join(' ');
-    let html = `<div class="${cls}"${topic && !fullOff ? ` style="--c:${esc(topic.color)}"` : ''}${isNow ? ' id="thisweek"' : ''}>`;
+    const cls = ['wk', fullOff || offAny ? 'off' : topic ? 'has' : span ? 'tint' : '', isNow ? 'now' : '', we < T ? 'past' : '', lessons.length > 1 ? 'multi' : ''].filter(Boolean).join(' ');
+    let html = `<div class="${cls}"${span && !fullOff && !offAny ? ` style="--c:${esc(span.color)}"` : ''}${isNow ? ' id="thisweek"' : ''}>`;
     if (topic && !fullOff) html += `<div class="wtop" title="${esc(topic.name)}">${esc(topic.name)}</div>`;
     html += `<div class="wd"><span>${isNow ? 'השבוע' : `${fmt(ws)}–${fmt(we)}`}</span>${monthName ? `<b>${monthName}</b>` : ''}</div>`;
-    if (fullOff) html += `<div class="woff"><b>חופש</b><span>${esc(hols.map(h => h.name).join(' · '))}</span></div>`;
+    if (fullOff || offAny) html += `<div class="woff"><b>חופש</b><span>${esc(hols.map(h => h.name).join(' · '))}</span></div>`;
     lessons.forEach(l => html += `<a class="wl" href="#p-${esc(l.u.id)}" title="${esc(l.title)}"><b>${esc(l.title)}</b><span>יום ${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</span></a>`);
     const chips = [];
-    if (!fullOff) hols.forEach(h => chips.push(`<span class="tag hol">חופש · ${esc(h.name)}</span>`));
+    if (!fullOff && !offAny) hols.forEach(h => chips.push(`<span class="tag hol">חופש · ${esc(h.name)}</span>`));
     tasks.forEach(q => chips.push(`<span class="tag ${q.k}">${TAGS[q.k]} ${fmt(q.d)}</span>`));
     if (chips.length) html += `<div class="wfoot">${chips.join('')}</div>`;
     cells.push(html + '</div>');
