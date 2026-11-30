@@ -339,10 +339,11 @@ function calendar() {
     const cls = ['wk', fullOff || offAny ? 'off' : noLesson ? 'nol' : topic ? 'has' : span ? 'tint' : '', isNow ? 'now' : '', we < T ? 'past' : '', lessons.length > 1 ? 'multi' : ''].filter(Boolean).join(' ');
     let html = `<div class="${cls}"${span && !fullOff && !offAny ? ` style="--c:${esc(span.color)}"` : ''}${isNow ? ' id="thisweek"' : ''}>`;
     if (topic && !fullOff) html += `<div class="wtop" title="${esc(topic.name)}">${esc(topic.name)}</div>`;
-    html += `<div class="wd"><span>${isNow ? 'השבוע' : `${fmt(ws)}–${fmt(we)}`}</span></div>`;
+    const shown = lessons[0]?.date || lessonDay;          // the lesson date (or the usual lesson day) instead of the week range
+    html += `<div class="wd"><span>${isNow ? 'השבוע · ' : ''}יום ${SHORT[P(shown).getDay()]} ${fmt(shown)}</span></div>`;
     if (fullOff || offAny) html += `<div class="woff"><b>חופש</b><span>${esc(hols.map(h => h.name).join(' · '))}</span></div>`;
     else if (noLesson) html += `<div class="woff"><b>אין שיעור</b><span>${esc(noLesson.t.replace(/^אין שיעור\s*[–-]\s*/, ''))}</span></div>`;
-    lessons.forEach(l => html += `<a class="wl" href="#p-${esc(l.u.id)}" title="${esc(l.title)}"><b>${esc(l.title)}</b><span>יום ${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</span></a>`);
+    lessons.forEach(l => html += `<a class="wl" href="#p-${esc(l.u.id)}" title="${esc(l.title)}"><b>${esc(l.title)}</b></a>`);
     const chips = [];
     tasks.forEach(q => chips.push(`<span class="tag ${q.k}">${TAGS[q.k]} ${fmt(q.d)}</span>`));
     if (chips.length) html += `<div class="wfoot">${chips.join('')}</div>`;
