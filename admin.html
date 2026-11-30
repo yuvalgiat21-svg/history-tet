@@ -108,24 +108,24 @@ function viewLogin(err) {
   const saved = store.get('hp-token');
   app.innerHTML = `<div class="card narrow">
     <h2 style="font-size:26px;margin-bottom:6px">כניסת מורה</h2>
-    <p class="help">רק מי שיש לו גם את המפתח האישי מ-GitHub וגם את הסיסמה יכול לראות את כל החומרים ולשנות אותם.</p>
+    <p class="help">עם הסיסמה רואים את כל החומרים, כולל שיעורים שעוד לא נפתחו, ואפשר לפתוח תצוגה מקדימה.</p>
     ${err ? `<div class="msg err">${esc(err)}</div>` : ''}
     <form id="lf">
-      <div class="f ${saved ? 'hide' : ''}" id="tokf"><label for="tok">מפתח GitHub</label>
+      <div class="f"><label for="pw">סיסמת ניהול</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <details class="f ${saved ? 'hide' : ''}" id="tokf"><summary style="cursor:pointer;font-weight:700;color:var(--mute);font-size:14px">רוצה לשמור שינויים בעצמך? (לא חובה)</summary><label for="tok" style="margin-top:8px">מפתח GitHub</label>
         <input id="tok" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
         <p class="help">פעם אחת בכל מכשיר. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">יצירת מפתח חדש ↗</a></p>
-        <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input type="checkbox" id="keep" checked> לזכור את המפתח במכשיר הזה</label></div>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input type="checkbox" id="keep" checked> לזכור את המפתח במכשיר הזה</label></details>
       ${saved ? `<p class="help">המפתח שמור במכשיר הזה. <button type="button" class="btn sm ghost" id="chtok">החלפת מפתח</button></p>` : ''}
-      <div class="f"><label for="pw">סיסמת ניהול</label><input id="pw" type="password" autocomplete="current-password" required></div>
       <button class="btn pri" id="go">כניסה</button>
     </form></div>`;
   document.getElementById('chtok')?.addEventListener('click', () => { store.del('hp-token'); viewLogin(); });
   document.getElementById('lf').addEventListener('submit', async e => {
     e.preventDefault();
     const tokIn = document.getElementById('tok').value.trim();
-    S.token = saved || tokIn; S.password = document.getElementById('pw').value;
-    if (!S.token) return viewLogin('צריך להדביק את מפתח ה-GitHub.');
+    S.token = saved || tokIn; S.password = document.getElementById('pw').value; S.viewOnly = false;
     const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'בודק...';
+    if (!S.token) return viewOnlyLogin();
     try {
       const r = await api('');
       if (r.status === 401) { store.del('hp-token'); return viewLogin('המפתח של GitHub לא תקין או שפג תוקפו.'); }
@@ -141,6 +141,21 @@ function viewLogin(err) {
       normalize(S.data); await loadCal(); await loadImgs(); await applyPending(); viewEditor();
     } catch { viewLogin('אין חיבור לאינטרנט, או ש-GitHub לא זמין כרגע.'); }
   });
+}
+
+// Password only: read the published (encrypted) data straight from the site. Viewing and preview work; saving needs a key.
+async function viewOnlyLogin() {
+  S.viewOnly = true; S.sha = null;
+  try {
+    const r = await fetch(`${FILE}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return viewLogin('לא הצלחתי לטעון את החומרים. נסה שוב בעוד רגע.');
+    try { S.data = await decryptData(await r.json(), S.password); } catch { return viewLogin('הסיסמה שגויה.'); }
+    normalize(S.data);
+    const c = await fetch(`calendar.json?t=${Date.now()}`, { cache: 'no-store' }).then(x => x.ok ? x.json() : null).catch(() => null);
+    S.data.__cal = c || { holidays: [], events: [] }; S.data.__cal.holidays ||= []; S.data.__cal.events ||= []; S.calOrig = JSON.stringify(S.data.__cal);
+    S.imgs = [...new Set([S.data.hero, ...S.data.units.map(u => u.img)].filter(Boolean))];
+    viewEditor();
+  } catch { viewLogin('אין חיבור לאינטרנט.'); }
 }
 
 /* ---------- first-time setup ---------- */
@@ -335,6 +350,7 @@ function viewEditor() {
       <span id="st" class="st ${S.dirty ? 'dirty' : ''}">${S.dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור'}</span>
       <button class="btn ghost" data-act="preview">תצוגה מקדימה</button>
       <button class="btn pri" data-act="save">שמירה ופרסום</button></div>
+    ${S.viewOnly ? `<div class="msg ok">מצב צפייה: רואים את כל החומרים ואפשר לפתוח תצוגה מקדימה. שינויים לא יישמרו באתר בלי מפתח GitHub. את העדכונים אפשר פשוט לבקש מ-Claude.</div>` : ''}
     ${S.msg ? `<div class="msg ${S.msg.ok ? 'ok' : 'err'}">${esc(S.msg.text)}</div>` : ''}
     <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t}</button>`).join('')}</div>
     <div id="pane">${S.tab === 'units' ? d.units.map(unitHtml).join('') + btn('+ פרק חדש', 'push', 'units', 'sea', 'data-tpl="unit"')
@@ -440,6 +456,7 @@ function validate(d) {
 }
 
 async function save(message) {
+  if (!S.token) { S.msg = { text: 'במצב צפייה אי אפשר לשמור. כדי לשמור צריך להיכנס עם מפתח GitHub, או לבקש מ-Claude לעדכן.' }; return false; }
   const bad = validate(S.data);
   if (bad) { S.msg = { text: bad }; return false; }
   try {
