@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>היסטוריה ט' · רמות ים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly class atlas for 9th graders – clear, warm, a bit of adventure
+   IDEA: a voyage chart – the year is a sea route; each chapter is a port that opens when the class arrives
+   PICTURE: hero with the Mayflower at night + a live "you are here" card; the Gantt as a route map
+   COLOUR and TYPE: deep sea indigo field, paper white, vermilion "now" accent; Frank Ruhl Libre + Heebo
+   LAYOUT: hero band → route (Gantt) → ports (chapter cards) → footer */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f7f4ec,#12141c);--card:light-dark(#ffffff,#1b1f2b);--ink:light-dark(#1c1d24,#ecebe6);--mute:light-dark(#5d6070,#a3a6b4);
+ --sea:#1f2a55;--sea2:#2c3b74;--now:#e0472b;--sand:light-dark(#e9dfc6,#3a3524);--line:light-dark(#dcd6c6,#2c3142)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Frank Ruhl Libre',serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* hero */
+.hero{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero .lead{font-size:18px;color:#d7dcf2;margin:12px 0 22px;max-width:36em}
+.ship{border-radius:18px;aspect-ratio:4/3.3;background-size:cover;background-position:center;box-shadow:0 30px 60px -20px #000a,inset 0 0 0 1px #ffffff22}
+.nowcard{background:#fff;color:#1c1d24;border-radius:16px;padding:18px 20px;box-shadow:0 18px 40px -18px #0009;border-top:6px solid var(--now)}
+.nowcard .k{font-size:14px;color:var(--now);font-weight:700}
+.nowcard h3{font-size:26px;margin:4px 0 6px}
+.nowcard .meta{color:#5d6070;font-size:15px}
+.nowcard .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--sea);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.btn.alt{background:var(--sand);color:var(--ink)}
+.btn:focus-visible,.port summary:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+nav.scroll{display:flex;gap:8px;margin-top:18px;overflow-x:auto}
+nav.scroll a{flex:none;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:8px 16px;text-decoration:none;font-size:15px}
+/* gantt */
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-h h2{font-size:clamp(28px,3.4vw,40px)}
+.sec-h p{margin:0;color:var(--mute)}
+.gantt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;overflow-x:auto}
+.g{display:grid;grid-template-columns:150px repeat(var(--n),minmax(17px,1fr));min-width:900px;position:relative}
+.g .mon{font-size:13px;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line);padding:2px 4px}
+.g .wk{font-size:11px;color:var(--mute);text-align:center;padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.g .rl{font-size:14px;font-weight:700;padding:9px 8px;display:flex;align-items:center;gap:6px;border-bottom:1px dashed var(--line)}
+.g .rl i{width:10px;height:10px;border-radius:3px;flex:none}
+.g .cell{border-bottom:1px dashed var(--line);position:relative}
+.bar{grid-row:var(--r);height:26px;align-self:center;border-radius:7px;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.bar.done{opacity:.45}
+.bar.cur{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--now)}
+.qz{grid-row:var(--r);align-self:center;justify-self:center;width:15px;height:15px;transform:rotate(45deg);background:#fff;border:3px solid var(--now);z-index:2}
+.today{position:absolute;top:0;bottom:0;width:3px;background:var(--now);z-index:3;border-radius:2px}
+.today b{position:absolute;top:-2px;right:6px;background:var(--now);color:#fff;font-size:12px;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.mk{grid-row:2;font-size:10px;text-align:center;align-self:end}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dia{width:11px;height:11px;transform:rotate(45deg);border:3px solid var(--now);background:#fff;display:inline-block}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.note b{color:var(--now)}
+/* ports */
+.ports{display:grid;gap:16px}
+.port{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;border-right:8px solid var(--c)}
+.port summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;min-height:44px}
+.port summary::-webkit-details-marker{display:none}
+.port h3{font-size:clamp(22px,2.6vw,30px)}
+.port .tag{color:var(--mute);margin-top:4px}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.pill.open{background:#e6f3ea;color:#1f6b3a}.pill.cur{background:var(--now);color:#fff}.pill.lock{background:var(--sand);color:var(--ink)}
+.port.locked summary{cursor:default}
+.port.locked h3,.port.locked .tag{opacity:.55}
+.body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;padding:0 20px 20px}
+.big{background:var(--sand);border-radius:12px;padding:14px 16px;font-weight:500}
+.big small{display:block;font-weight:700;color:var(--now);font-size:13px}
+.les{list-style:none;padding:0;margin:14px 0 0}
+.les li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.les .d{font-weight:700;font-size:15px;color:var(--mute);white-space:nowrap}
+.les .t{font-weight:700}
+.les .it{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.les .it a{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.les li.lk{opacity:.5}.les li.lk .t:after{content:' · ייפתח בתאריך השיעור';font-weight:400;font-size:14px}
+.side .ph{border-radius:12px;aspect-ratio:4/3;background-size:cover;background-position:center;margin-bottom:12px}
+.side ul{margin:6px 0 0;padding-inline-start:18px}
+.side h4{margin:12px 0 0;font-size:15px}
+.foot{color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:860px){.hero .wrap,.body{grid-template-columns:1fr}.ship{aspect-ratio:16/9}}
+@media(max-width:600px){.port summary{grid-template-columns:1fr}.les li{grid-template-columns:1fr;gap:2px}}
+@media(prefers-reduced-motion:no-preference){.bar.cur{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 3px var(--bg),0 0 0 8px #e0472b55}}}
+.pv{background:var(--now);color:#fff;text-align:center;padding:8px 16px;font-weight:700;font-size:15px}
+.err{max-width:640px;margin:40px auto;padding:20px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="hero band">
+ <div class="wrap">
+  <div>
+   <div style="font-size:15px;color:#aab3dc;font-weight:700">רמות ים · שכבת ט' · ט1 + ט8 · תשפ"ז</div>
+   <h1>היסטוריה: מסע בזמן מהנאורות ועד המלחמה הגדולה</h1>
+   <p class="lead">כל החומרים של השנה במקום אחד. פרק נפתח כשאנחנו מגיעים אליו בכיתה – ככה תמיד רואים בדיוק מה לומדים עכשיו.</p>
+   <div class="nowcard" id="now"></div>
+   <nav class="scroll"><a href="#route">הגאנט השנתי</a><a href="#ports">כל הפרקים</a><a href="#now">מה לומדים עכשיו</a></nav>
+  </div>
+  <div class="ship" id="ship" role="img" aria-label="ספינת המייפלאואר בלילה"></div>
+ </div>
+</header>
+
+<section class="band" id="route">
+ <div class="wrap">
+  <div class="sec-h"><h2>הגאנט השנתי</h2><p id="weekinfo"></p></div>
+  <div class="gantt"><div class="g" id="g"></div></div>
+  <div class="legend"><span><i class="dia"></i> בוחן / מטלה</span><span><i style="width:3px;height:14px;background:var(--now);display:inline-block"></i> היום</span><span>פס חיוור = נלמד · פס עם מסגרת = עכשיו</span></div>
+  <div class="notes" id="notes"></div>
+ </div>
+</section>
+
+<section class="band" id="ports" style="padding-top:0">
+ <div class="wrap">
+  <div class="sec-h"><h2>הפרקים</h2><p>לחצו על פרק פתוח כדי לראות מצגות, סרטונים וחומרי קריאה</p></div>
+  <div class="ports" id="list"></div>
+ </div>
+</section>
+
+<footer class="band foot">היסטוריה ט' · רמות ים · יובל גיאת · הגאנט מתעדכן לפי התאריך של היום</footer>
+
+<script>
+(async () => {
+const PREVIEW = location.hash === '#preview';
+let D;
+try {
+  if (PREVIEW) {
+    D = JSON.parse(localStorage.getItem('hp-preview') || 'null');
+    if (D) document.body.insertAdjacentHTML('afterbegin', '<div class="pv">תצוגה מקדימה של מורה · רואים את כל הפרקים, כולל מה שעוד לא נפתח</div>');
+  }
+  if (!D) D = await (await fetch('public.json', { cache: 'no-cache' })).json();
+} catch (e) {
+  document.getElementById('list').innerHTML = '<p class="err">לא הצלחנו לטעון את החומרים. נסו לרענן את הדף בעוד רגע.</p>';
+  return;
+}
+const UNITS = D.units, EXTRA = D.extra || [], MARKS = D.marks || [], NOTES = D.notes || [];
+const today = new Date(); today.setHours(12,0,0,0);
+const P = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d, 12); };
+const fmt = s => { const d = P(s); return d.getDate() + '.' + (d.getMonth()+1); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unitOpen = u => PREVIEW || u.open;
+const lessonOpen = l => PREVIEW || l.open;
+const START = P(D.start), N = D.weeks;
+const wk = s => Math.max(0, Math.min(N-1, Math.round((P(s) - START) / 6048e5)));
+const status = u => P(u.end) < today && !(P(u.end).toDateString() === today.toDateString()) ? 'done' : (P(u.start) <= today ? 'cur' : 'next');
+
+if (D.hero) document.getElementById('ship').style.backgroundImage = `url(${D.hero})`;
+
+/* gantt */
+const rows = [...UNITS, ...EXTRA];
+const mons = ['ספט׳','אוק׳','נוב׳','דצמ׳','ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳'];
+let lastM = -1, wrow = '<div class="wk" style="grid-row:2"></div>';
+for (let i = 0; i < N; i++) {
+  const d = new Date(START.getTime() + i*6048e5);
+  wrow += `<div class="wk" style="grid-row:2">${i%2===0 ? d.getDate()+'.'+(d.getMonth()+1) : ''}</div>`;
+}
+const monthStarts = [];
+for (let i = 0; i < N; i++) { const d = new Date(START.getTime() + i*6048e5); if (d.getMonth() !== lastM) { monthStarts.push([i, d.getMonth()]); lastM = d.getMonth(); } }
+let g = '<div class="mon" style="grid-row:1"></div>' + monthStarts.map(([i,m],k) => {
+  const e = k+1 < monthStarts.length ? monthStarts[k+1][0] : N;
+  return `<div class="mon" style="grid-row:1;grid-column:${i+2}/${e+2}">${mons[(m+4)%12] || ''}</div>`; }).join('') + wrow;
+rows.forEach((u, r) => {
+  const R = r + 3, st = status(u);
+  g += `<div class="rl" style="grid-row:${R};grid-column:1"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</div>`;
+  for (let i = 0; i < N; i++) g += `<div class="cell" style="grid-row:${R};grid-column:${i+2}"></div>`;
+  g += `<div class="bar ${st}" style="--r:${R};grid-column:${wk(u.start)+2}/${wk(u.end)+3};background:${esc(u.color)}">${st==='cur'?'עכשיו':''}</div>`;
+  (u.quiz||[]).forEach(q => g += `<div class="qz" title="בוחן ${fmt(q)}" style="--r:${R};grid-column:${wk(q)+2}"></div>`);
+});
+const gEl = document.getElementById('g');
+gEl.style.setProperty('--n', N);
+gEl.innerHTML = g;
+const placeToday = () => {
+  const old = gEl.querySelector('.today'); if (old) old.remove();
+  const off = (today - START) / 6048e5; if (off < 0 || off > N) return;
+  const cells = gEl.querySelectorAll('.wk'); const first = cells[1], last = cells[N];
+  if (!first) return;
+  const gr = gEl.getBoundingClientRect(), a = first.getBoundingClientRect(), b = last.getBoundingClientRect();
+  const x = a.right - gr.left - off * ((a.right - b.left) / N);
+  const t = document.createElement('div'); t.className = 'today'; t.style.left = x + 'px';
+  t.innerHTML = '<b>היום</b>'; gEl.appendChild(t);
+};
+new ResizeObserver(placeToday).observe(gEl);
+const cw = Math.floor((today - START) / 6048e5) + 35;
+document.getElementById('weekinfo').textContent = today >= START ? `שבוע ${cw} בשנה · ${today.getDate()}.${today.getMonth()+1}.${today.getFullYear()}` : '';
+document.getElementById('notes').innerHTML = MARKS.map(m => `<div class="note"><b>${fmt(m.d)}</b> · ${esc(m.t)}</div>`).join('') +
+  NOTES.map(n => `<div class="note">${n.title ? `<b>${esc(n.title)}:</b> ` : ''}${esc(n.text)}</div>`).join('');
+
+/* now card */
+const allLessons = UNITS.flatMap(u => u.lessons.map(l => ({...l, u})));
+const past = allLessons.filter(l => P(l.date) <= today).sort((a,b) => P(b.date)-P(a.date))[0];
+const next = allLessons.filter(l => P(l.date) > today).sort((a,b) => P(a.date)-P(b.date))[0];
+const show = (next && (!past || P(next.date) - today < 4*864e5)) ? next : (past || next);
+document.getElementById('now').innerHTML = show ? `
+  <div class="k">${P(show.date) > today ? 'השיעור הבא · ' + fmt(show.date) : 'השיעור האחרון · ' + fmt(show.date)}</div>
+  <h3>${esc(show.title)}</h3>
+  <div class="meta">${esc(show.u.name)}${next && show !== next ? ' · הבא: ' + fmt(next.date) + ' – ' + esc(next.title) : ''}</div>
+  <div class="btns">${(lessonOpen(show) ? show.items || [] : []).map(([t,u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}
+  <a class="btn alt" href="#p-${esc(show.u.id)}">לפרק המלא</a></div>` : '';
+
+/* ports */
+document.getElementById('list').innerHTML = UNITS.map(u => {
+  const st = status(u), isOpen = unitOpen(u);
+  const pill = !isOpen ? `<span class="pill lock">🔒 ייפתח ב-${fmt(u.start)}</span>` : st === 'cur' ? '<span class="pill cur">לומדים עכשיו</span>' : st === 'done' ? '<span class="pill open">נלמד ✓</span>' : '<span class="pill open">פתוח</span>';
+  const les = u.lessons.map(l => {
+    const o = lessonOpen(l), items = l.items || [];
+    return `<li class="${o ? '' : 'lk'}"><span class="d">${fmt(l.date)}</span><div><div class="t">${esc(l.title)}</div>${o && items.length ? '<div class="it">' + items.map(([t,h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('') + '</div>' : ''}</div></li>`;
+  }).join('');
+  const body = isOpen ? `<div class="body"><div>
+      ${u.big ? `<div class="big"><small>הרעיון הגדול</small>${esc(u.big)}</div>` : ''}
+      <ul class="les">${les}</ul>${u.note ? `<p style="color:var(--mute);font-size:15px">${esc(u.note)}</p>` : ''}</div>
+    <div class="side">${u.img ? `<div class="ph" style="background-image:url(${esc(u.img)})"></div>` : ''}
+      ${(u.skills||[]).length ? `<h4>מיומנויות שנתרגל</h4><ul>${u.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+      ${u.book && u.book[1] ? `<h4>חומר קריאה</h4><p style="margin:6px 0 0"><a class="btn alt" href="${esc(u.book[1])}" target="_blank" rel="noopener">${esc(u.book[0] || 'חומר קריאה')}</a></p>` : ''}
+    </div></div>` : '';
+  return `<details class="port ${isOpen ? '' : 'locked'}" id="p-${esc(u.id)}" style="--c:${esc(u.color)}" ${st === 'cur' && isOpen ? 'open' : ''}>
+    <summary ${isOpen ? '' : 'tabindex="-1" aria-disabled="true"'}><div><h3>${esc(u.name)}</h3><div class="tag">${esc(u.tag)} · ${fmt(u.start)} עד ${fmt(u.end)}</div></div>${pill}</summary>${body}</details>`;
+}).join('');
+document.querySelectorAll('.port.locked summary').forEach(s => s.addEventListener('click', e => e.preventDefault()));
+if (location.hash.startsWith('#p-')) document.querySelector(location.hash)?.scrollIntoView();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+name: publish-open-lessons
+
+on:
+  push:
+    branches: [main]
+    paths: [data.enc, build.mjs, shared.js, .github/workflows/publish.yml]
+  schedule:
+    - cron: '5 22 * * *'   # 00:05 / 01:05 Israel time - opens the day's lessons
+    - cron: '30 3 * * *'   # 05:30 / 06:30 Israel time - backup run
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build.mjs
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+      - name: Commit public.json if it changed
+        run: |
+          if git diff --quiet -- public.json; then exit 0; fi
+          git config user.name "history-site-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public.json
+          git commit -m "Open lessons for $(TZ=Asia/Jerusalem date +%F)"
+          git pull --rebase
+          git push

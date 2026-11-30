@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ניהול · היסטוריה ט'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f7f4ec,#12141c);--card:light-dark(#fff,#1b1f2b);--ink:light-dark(#1c1d24,#ecebe6);--mute:light-dark(#5d6070,#a3a6b4);
+ --sea:#1f2a55;--now:#e0472b;--sand:light-dark(#e9dfc6,#3a3524);--line:light-dark(#dcd6c6,#2c3142);--ok:#1f6b3a;--field:light-dark(#fbfaf6,#151823)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Frank Ruhl Libre',serif;margin:0;line-height:1.15}
+.top{background:var(--sea);color:#fff;padding:14px max(4vw,16px)}
+.top .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h1{font-size:24px}
+.top a{color:#cdd5f5;font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:20px max(4vw,16px) 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.narrow{max-width:460px;margin:30px auto}
+label{display:block;font-size:14px;font-weight:700;color:var(--mute);margin:0 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:44px}
+input[type=color]{padding:3px;width:64px}
+input[type=checkbox]{width:auto;min-height:0}
+textarea{min-height:80px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--now);outline-offset:1px}
+input[dir=ltr]{text-align:left}
+.f{margin-bottom:12px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(var(--c,2),minmax(0,1fr))}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;background:var(--sand);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--now);color:#fff}
+.btn.sea{background:var(--sea);color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.del{background:transparent;color:var(--now);border:1px solid currentColor}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.help{font-size:14px;color:var(--mute);margin:4px 0 12px}
+.msg{border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:500}
+.msg.err{background:light-dark(#fde8e4,#3d1d18);color:light-dark(#9b2a17,#ffb4a5)}
+.msg.ok{background:light-dark(#e6f3ea,#173022);color:light-dark(#1f6b3a,#9fe0b4)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .st{flex:1 1 200px;font-size:14px;color:var(--mute)}
+.bar .st.dirty{color:var(--now);font-weight:700}
+.tabs{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+details.unit{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;border-right:7px solid var(--c)}
+details.unit>summary{cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none;min-height:44px}
+details.unit>summary::-webkit-details-marker{display:none}
+details.unit>summary h3{font-size:20px}
+details.unit>summary .d{font-size:14px;color:var(--mute);white-space:nowrap}
+.ubody{padding:0 16px 16px}
+.sub{font-family:'Frank Ruhl Libre',serif;font-size:18px;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.lesson{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.lhead{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:8px;align-items:end}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;margin-top:8px;align-items:center}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px;align-items:center}
+.line3{display:grid;grid-template-columns:170px minmax(0,1fr) 130px auto;gap:8px;margin-bottom:8px;align-items:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.thumb{width:100%;max-width:220px;aspect-ratio:4/3;border-radius:10px;background:var(--sand) center/cover;margin-top:8px}
+.locked{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--sand)}
+.open{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:#e6f3ea;color:#1f6b3a}
+.hide{display:none!important}
+@media(max-width:640px){
+ .row{grid-template-columns:1fr}
+ .lhead,.item,.line3{grid-template-columns:1fr}
+ .item{padding-top:8px;border-top:1px dashed var(--line)}
+ details.unit>summary{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><h1>ניהול האתר · היסטוריה ט'</h1><a href="./" target="_blank" rel="noopener">לאתר התלמידים ↗</a></div></header>
+<main id="app"></main>
+
+<script type="module">
+import { encryptData, decryptData, utf8ToB64, b64ToUtf8, israelToday } from './shared.js';
+
+const OWNER = 'yuvalgiat21-svg', REPO = 'history-tet', FILE = 'data.enc';
+const app = document.getElementById('app');
+const S = { token: '', password: '', data: null, sha: null, dirty: false, tab: 'units', openU: new Set(), imgs: [], msg: null };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { if (!s) return '?'; const [y, m, d] = s.split('-').map(Number); return d + '.' + m; };
+const store = { get: k => { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch { return ''; } },
+  set: (k, v, keep) => { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
+
+async function api(path, opts = {}) {
+  return fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, { ...opts, cache: 'no-store', headers: {
+    Authorization: `Bearer ${S.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+    ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+}
+
+/* ---------- login ---------- */
+function viewLogin(err) {
+  const saved = store.get('hp-token');
+  app.innerHTML = `<div class="card narrow">
+    <h2 style="font-size:26px;margin-bottom:6px">כניסת מורה</h2>
+    <p class="help">רק מי שיש לו גם את המפתח האישי מ-GitHub וגם את הסיסמה יכול לראות את כל החומרים ולשנות אותם.</p>
+    ${err ? `<div class="msg err">${esc(err)}</div>` : ''}
+    <form id="lf">
+      <div class="f ${saved ? 'hide' : ''}" id="tokf"><label for="tok">מפתח GitHub</label>
+        <input id="tok" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+        <p class="help">פעם אחת בכל מכשיר. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">יצירת מפתח חדש ↗</a></p>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--ink)"><input type="checkbox" id="keep" checked> לזכור את המפתח במכשיר הזה</label></div>
+      ${saved ? `<p class="help">המפתח שמור במכשיר הזה. <button type="button" class="btn sm ghost" id="chtok">החלפת מפתח</button></p>` : ''}
+      <div class="f"><label for="pw">סיסמת ניהול</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <button class="btn pri" id="go">כניסה</button>
+    </form></div>`;
+  document.getElementById('chtok')?.addEventListener('click', () => { store.del('hp-token'); viewLogin(); });
+  document.getElementById('lf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const tokIn = document.getElementById('tok').value.trim();
+    S.token = saved || tokIn; S.password = document.getElementById('pw').value;
+    if (!S.token) return viewLogin('צריך להדביק את מפתח ה-GitHub.');
+    const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'בודק...';
+    try {
+      const r = await api('');
+      if (r.status === 401) { store.del('hp-token'); return viewLogin('המפתח של GitHub לא תקין או שפג תוקפו.'); }
+      if (!r.ok) return viewLogin('אין גישה למאגר history-tet עם המפתח הזה.');
+      if (!saved) store.set('hp-token', S.token, document.getElementById('keep').checked);
+      const f = await api(`/contents/${FILE}?ref=main`);
+      if (f.status === 404) return viewSetup();
+      if (!f.ok) return viewLogin('לא הצלחתי לקרוא את הנתונים מ-GitHub. נסה שוב.');
+      const j = await f.json();
+      S.sha = j.sha;
+      try { S.data = await decryptData(JSON.parse(b64ToUtf8(j.content)), S.password); }
+      catch { return viewLogin('הסיסמה שגויה.'); }
+      await loadImgs(); viewEditor();
+    } catch { viewLogin('אין חיבור לאינטרנט, או ש-GitHub לא זמין כרגע.'); }
+  });
+}
+
+/* ---------- first-time setup ---------- */
+function viewSetup(err) {
+  app.innerHTML = `<div class="card narrow">
+    <h2 style="font-size:26px;margin-bottom:6px">הגדרה ראשונה</h2>
+    <p class="help">עדיין אין נתונים מוצפנים באתר. בוחרים כאן סיסמת ניהול וטוענים את קובץ הנתונים <b>data.json</b> מתיקיית האתר במחשב.</p>
+    ${err ? `<div class="msg err">${esc(err)}</div>` : ''}
+    <form id="sf">
+      <div class="f"><label for="p1">סיסמת ניהול חדשה (12 תווים לפחות)</label><input id="p1" type="password" autocomplete="new-password" minlength="12" required></div>
+      <div class="f"><label for="p2">שוב את אותה סיסמה</label><input id="p2" type="password" autocomplete="new-password" required></div>
+      <div class="f"><label for="df">קובץ הנתונים</label><input id="df" type="file" accept=".json,application/json" required></div>
+      <p class="help">חשוב: אותה סיסמה בדיוק צריך לשמור גם ב-GitHub בשם SITE_PASSWORD, כדי שהשיעורים ייפתחו אוטומטית.</p>
+      <button class="btn pri" id="go">הצפנה ושמירה</button>
+    </form></div>`;
+  document.getElementById('sf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p1 = document.getElementById('p1').value, p2 = document.getElementById('p2').value;
+    if (p1.length < 12) return viewSetup('הסיסמה קצרה מדי. צריך לפחות 12 תווים.');
+    if (p1 !== p2) return viewSetup('שתי הסיסמאות לא זהות.');
+    let d;
+    try { d = JSON.parse(await document.getElementById('df').files[0].text()); } catch { return viewSetup('הקובץ שנבחר הוא לא קובץ נתונים תקין.'); }
+    if (!Array.isArray(d.units)) return viewSetup('בקובץ הזה אין רשימת פרקים.');
+    S.password = p1; S.data = d; S.sha = null;
+    await loadImgs();
+    if (await save('הגדרה ראשונה של האתר')) viewEditor();
+    else viewSetup(S.msg?.text);
+  });
+}
+
+async function loadImgs() {
+  try { const r = await api('/contents/img?ref=main'); if (r.ok) S.imgs = (await r.json()).filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f.name)).map(f => 'img/' + f.name); } catch {}
+}
+
+/* ---------- data helpers ---------- */
+const get = p => p.split('.').reduce((o, k) => o?.[k], S.data);
+function set(p, v) {
+  const ks = p.split('.'); let o = S.data;
+  ks.slice(0, -1).forEach((k, i) => { if (o[k] == null) o[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; o = o[k]; });
+  o[ks.at(-1)] = v;
+}
+const parentOf = p => { const ks = p.split('.'); return [ks.slice(0, -1).join('.'), +ks.at(-1)]; };
+const TPL = {
+  unit: () => ({ id: 'u' + Date.now().toString(36), name: 'פרק חדש', color: '#3f6b8c', start: '', end: '', quiz: [], tag: '', big: '', skills: [], lessons: [] }),
+  lesson: () => ({ date: '', title: '', items: [] }),
+  item: () => ['', ''], quiz: () => '',
+  mark: () => ({ d: '', t: '', k: 'hol' }), note: () => ({ title: '', text: '' }),
+  extra: () => ({ name: '', color: '#8a3f75', start: '', end: '' }),
+};
+function markDirty() { S.dirty = true; S.msg = null; const st = document.getElementById('st'); if (st) { st.textContent = 'יש שינויים שלא נשמרו'; st.className = 'st dirty'; } }
+addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- editor ---------- */
+const inp = (p, lab, o = {}) => {
+  const v = o.lines ? (get(p) || []).join('\n') : get(p) ?? '';
+  const a = `id="f-${p}" data-p="${p}"${o.lines ? ' data-lines="1"' : ''}${o.ltr ? ' dir="ltr"' : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}`;
+  const field = o.area || o.lines ? `<textarea ${a}>${esc(v)}</textarea>` : `<input type="${o.type || 'text'}" ${a} value="${esc(v)}">`;
+  return lab ? `<div class="f"><label for="f-${p}">${lab}</label>${field}${o.help ? `<p class="help">${o.help}</p>` : ''}</div>` : field;
+};
+const btn = (txt, act, p, cls = 'sm', extra = '') => `<button type="button" class="btn ${cls}" data-act="${act}" data-p="${p}" ${extra}>${txt}</button>`;
+const imgSelect = (p, lab) => {
+  const v = get(p) || '';
+  const opts = [...new Set([...S.imgs, v].filter(Boolean))];
+  return `<div class="f"><label for="f-${p}">${lab}</label>
+    <select id="f-${p}" data-p="${p}" data-rerender="1"><option value="">בלי תמונה</option>${opts.map(o => `<option ${o === v ? 'selected' : ''} value="${esc(o)}">${esc(o.replace(/^img\//, ''))}</option>`).join('')}</select>
+    ${v ? `<div class="thumb" style="background-image:url('${esc(v)}')"></div>` : ''}
+    <label class="btn sm ghost" style="margin-top:8px;color:var(--ink)">העלאת תמונה חדשה<input type="file" accept="image/*" data-upload="${p}" class="hide"></label></div>`;
+};
+
+function unitHtml(u, i) {
+  const p = `units.${i}`, today = israelToday(), isOpen = u.start && u.start <= today;
+  const lessons = (u.lessons || []).map((l, j) => {
+    const lp = `${p}.lessons.${j}`;
+    return `<div class="lesson">
+      <div class="lhead">${inp(lp + '.date', 'תאריך', { type: 'date' })}${inp(lp + '.title', 'שם השיעור')}
+        <div class="f">${btn('מחיקת שיעור', 'del', lp, 'sm del', 'data-confirm="למחוק את השיעור הזה?"')}</div></div>
+      ${(l.items || []).map((it, k) => `<div class="item">
+        ${inp(`${lp}.items.${k}.0`, '', { ph: 'מה זה (למשל: מצגת)' })}
+        ${inp(`${lp}.items.${k}.1`, '', { ph: 'קישור https://...', ltr: 1, type: 'url' })}
+        ${btn('הסרה', 'del', `${lp}.items.${k}`, 'sm del')}</div>`).join('')}
+      <div class="acts">${btn('+ קישור לשיעור', 'push', lp + '.items', 'sm ghost', 'data-tpl="item"')}</div></div>`;
+  }).join('');
+  return `<details class="unit" data-u="${i}" style="--c:${esc(u.color)}" ${S.openU.has(i) ? 'open' : ''}>
+    <summary><h3>${esc(u.name || 'פרק בלי שם')}</h3><span class="d">${fmt(u.start)} עד ${fmt(u.end)} · <span class="${isOpen ? 'open' : 'locked'}">${isOpen ? 'פתוח לתלמידים' : '🔒 נעול'}</span></span></summary>
+    <div class="ubody">
+      <div class="row" style="--c:3">${inp(p + '.name', 'שם הפרק')}${inp(p + '.start', 'נפתח לתלמידים ב-', { type: 'date' })}${inp(p + '.end', 'מסתיים ב-', { type: 'date' })}</div>
+      <div class="row">${inp(p + '.tag', 'שורת תיאור קצרה')}<div class="f"><label for="f-${p}.color">צבע בגאנט</label><input type="color" id="f-${p}.color" data-p="${p}.color" value="${esc(u.color || '#3f6b8c')}"></div></div>
+      ${inp(p + '.big', 'הרעיון הגדול', { area: 1 })}
+      <div class="row">${inp(p + '.skills', 'מיומנויות שנתרגל', { lines: 1, help: 'מיומנות אחת בכל שורה' })}${inp(p + '.note', 'הערה בתחתית הפרק (לא חובה)', { area: 1 })}</div>
+      <div class="row">${imgSelect(p + '.img', 'תמונת הפרק')}
+        <div><label>חומר קריאה (כפתור בצד)</label>${inp(p + '.book.0', '', { ph: 'שם הכפתור' })}<div style="height:8px"></div>${inp(p + '.book.1', '', { ph: 'קישור https://...', ltr: 1, type: 'url' })}</div></div>
+      <h4 class="sub">בחנים ומטלות (יהלום בגאנט)</h4>
+      ${(u.quiz || []).map((q, k) => `<div class="line">${inp(`${p}.quiz.${k}`, '', { type: 'date' })}${btn('הסרה', 'del', `${p}.quiz.${k}`, 'sm del')}</div>`).join('')}
+      ${btn('+ בוחן', 'push', p + '.quiz', 'sm ghost', 'data-tpl="quiz"')}
+      <h4 class="sub">שיעורים</h4>
+      <p class="help">הקישורים של כל שיעור נפתחים לתלמידים בבוקר של תאריך השיעור.</p>
+      ${lessons}
+      ${btn('+ שיעור חדש', 'push', p + '.lessons', 'sm sea', 'data-tpl="lesson"')}
+      <div class="acts" style="border-top:1px solid var(--line);padding-top:12px">
+        ${btn('↑ להזיז למעלה', 'move', p, 'sm ghost', 'data-d="-1"')}${btn('↓ להזיז למטה', 'move', p, 'sm ghost', 'data-d="1"')}
+        ${btn('מחיקת הפרק כולו', 'del', p, 'sm del', `data-confirm="למחוק את הפרק '${esc(u.name)}' עם כל השיעורים שלו?"`)}</div>
+    </div></details>`;
+}
+
+function calendarHtml() {
+  const d = S.data;
+  return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">אירועים בלוח</h3><p class="help">חגים, ימים בלי שיעור ומועדים. מופיעים מתחת לגאנט.</p>
+    ${(d.marks || []).map((m, i) => `<div class="line3">${inp(`marks.${i}.d`, '', { type: 'date' })}${inp(`marks.${i}.t`, '', { ph: 'למשל: חנוכה – אין שיעור' })}
+      <select data-p="marks.${i}.k" aria-label="סוג"><option value="hol" ${m.k === 'hol' ? 'selected' : ''}>חופשה</option><option value="due" ${m.k === 'due' ? 'selected' : ''}>מועד</option></select>
+      ${btn('הסרה', 'del', `marks.${i}`, 'sm del')}</div>`).join('')}
+    ${btn('+ אירוע', 'push', 'marks', 'sm ghost', 'data-tpl="mark"')}</div>
+  <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">הודעות לתלמידים</h3><p class="help">למשל שינוי בלוח. מופיעות ליד האירועים.</p>
+    ${(d.notes || []).map((n, i) => `<div class="lesson"><div class="row">${inp(`notes.${i}.title`, 'כותרת (מודגשת)')}<div class="f" style="align-self:end">${btn('מחיקת ההודעה', 'del', `notes.${i}`, 'sm del')}</div></div>${inp(`notes.${i}.text`, 'הטקסט', { area: 1 })}</div>`).join('')}
+    ${btn('+ הודעה', 'push', 'notes', 'sm ghost', 'data-tpl="note"')}</div>
+  <div class="card"><h3 style="font-size:20px">פסים נוספים בגאנט</h3><p class="help">פס בגאנט בלי פרק מאחוריו, למשל פרזנטציות תלמידים.</p>
+    ${(d.extra || []).map((x, i) => `<div class="lesson"><div class="row" style="--c:3">${inp(`extra.${i}.name`, 'שם')}${inp(`extra.${i}.start`, 'מתחיל', { type: 'date' })}${inp(`extra.${i}.end`, 'נגמר', { type: 'date' })}</div>
+      <div class="acts" style="margin-top:0;align-items:center"><input type="color" data-p="extra.${i}.color" value="${esc(x.color || '#8a3f75')}" aria-label="צבע">${btn('הסרה', 'del', `extra.${i}`, 'sm del')}</div></div>`).join('')}
+    ${btn('+ פס', 'push', 'extra', 'sm ghost', 'data-tpl="extra"')}</div>`;
+}
+
+function settingsHtml() {
+  return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin-bottom:10px">שנת הלימודים</h3>
+    <div class="row">${inp('start', 'השבוע הראשון בגאנט מתחיל ב-', { type: 'date' })}${inp('weeks', 'כמה שבועות בגאנט', { type: 'number' })}</div>
+    ${imgSelect('hero', 'התמונה הגדולה בראש האתר')}</div>
+  <div class="card"><h3 style="font-size:20px;margin-bottom:6px">גיבוי והתנתקות</h3>
+    <p class="help">קובץ הגיבוי לא מוצפן. שומרים אותו רק במחשב שלך ולא שולחים לאף אחד.</p>
+    <div class="acts">${btn('הורדת גיבוי', 'backup', '', 'ghost')}
+      <label class="btn ghost">שחזור מגיבוי<input type="file" accept=".json" id="restore" class="hide"></label>
+      ${btn('יציאה', 'logout', '', 'ghost')}${btn('יציאה ומחיקת המפתח מהמכשיר', 'forget', '', 'del')}</div></div>`;
+}
+
+function viewEditor() {
+  const d = S.data;
+  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['set', 'הגדרות']];
+  app.innerHTML = `<div class="bar">
+      <span id="st" class="st ${S.dirty ? 'dirty' : ''}">${S.dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור'}</span>
+      <button class="btn ghost" data-act="preview">תצוגה מקדימה</button>
+      <button class="btn pri" data-act="save">שמירה ופרסום</button></div>
+    ${S.msg ? `<div class="msg ${S.msg.ok ? 'ok' : 'err'}">${esc(S.msg.text)}</div>` : ''}
+    <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t}</button>`).join('')}</div>
+    <div id="pane">${S.tab === 'units' ? d.units.map(unitHtml).join('') + btn('+ פרק חדש', 'push', 'units', 'sea', 'data-tpl="unit"')
+      : S.tab === 'cal' ? calendarHtml() : settingsHtml()}</div>`;
+}
+
+app.addEventListener('input', e => {
+  const t = e.target, p = t.dataset.p; if (!p) return;
+  let v = t.value;
+  if (t.dataset.lines) v = v.split('\n').map(s => s.trim()).filter(Boolean);
+  else if (t.type === 'number') v = Number(v) || 0;
+  set(p, v); markDirty();
+  if (t.type === 'color') t.closest('details.unit')?.style.setProperty('--c', v);
+  if (/^units\.\d+\.name$/.test(p)) t.closest('details.unit').querySelector('summary h3').textContent = v || 'פרק בלי שם';
+});
+app.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.rerender) return viewEditor();
+  if (t.dataset.upload) return upload(t);
+  if (t.id === 'restore') {
+    try { const d = JSON.parse(await t.files[0].text()); if (!Array.isArray(d.units)) throw 0;
+      if (!confirm('לשחזר מהגיבוי? כל מה שמופיע עכשיו יוחלף (עד שתלחץ על שמירה זה לא משנה את האתר).')) return;
+      S.data = d; markDirty(); S.msg = { ok: true, text: 'הגיבוי נטען. בדוק ולחץ "שמירה ופרסום".' }; viewEditor();
+    } catch { S.msg = { text: 'הקובץ הזה לא נראה כמו גיבוי של האתר.' }; viewEditor(); }
+  }
+});
+app.addEventListener('toggle', e => {
+  const u = e.target.dataset?.u; if (u == null) return;
+  e.target.open ? S.openU.add(+u) : S.openU.delete(+u);
+}, true);
+app.addEventListener('click', async e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { S.tab = tb.dataset.tab; S.msg = null; return viewEditor(); }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const { act, p } = b.dataset;
+  if (act === 'push') {
+    const arr = get(p) || []; arr.push(TPL[b.dataset.tpl]()); set(p, arr);
+    if (p === 'units') S.openU.add(arr.length - 1);
+    markDirty(); viewEditor();
+    if (p === 'units') document.querySelector(`details[data-u="${arr.length - 1}"]`)?.scrollIntoView({ block: 'start' });
+  } else if (act === 'del') {
+    if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+    const [pp, i] = parentOf(p); get(pp).splice(i, 1);
+    if (pp === 'units') S.openU = new Set([...S.openU].filter(x => x !== i).map(x => x > i ? x - 1 : x));
+    markDirty(); viewEditor();
+  } else if (act === 'move') {
+    const [pp, i] = parentOf(p), arr = get(pp), j = i + Number(b.dataset.d);
+    if (j < 0 || j >= arr.length) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    if (pp === 'units') { const a = S.openU.has(i), c = S.openU.has(j); S.openU.delete(i); S.openU.delete(j); if (a) S.openU.add(j); if (c) S.openU.add(i); }
+    markDirty(); viewEditor();
+  } else if (act === 'save') { b.disabled = true; b.textContent = 'שומר...'; await save('עדכון חומרים'); viewEditor(); }
+  else if (act === 'preview') {
+    try { localStorage.setItem('hp-preview', JSON.stringify(S.data)); } catch {}
+    open('./#preview', '_blank');
+  } else if (act === 'backup') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S.data, null, 1)], { type: 'application/json' }));
+    a.download = `history-tet-${israelToday()}.backup.json`; a.click();
+  } else if (act === 'logout' || act === 'forget') {
+    if (S.dirty && !confirm('יש שינויים שלא נשמרו. לצאת בכל זאת?')) return;
+    try { localStorage.removeItem('hp-preview'); } catch {}
+    if (act === 'forget') store.del('hp-token');
+    S.dirty = false; S.data = null; S.password = ''; S.msg = null; viewLogin();
+  }
+});
+
+/* ---------- save ---------- */
+function validate(d) {
+  const ids = new Set();
+  for (const [i, u] of d.units.entries()) {
+    const n = u.name || `פרק ${i + 1}`;
+    if (!u.name) return 'יש פרק בלי שם.';
+    if (!u.start || !u.end) return `בפרק "${n}" חסר תאריך פתיחה או סיום.`;
+    if (u.start > u.end) return `בפרק "${n}" תאריך הסיום לפני תאריך הפתיחה.`;
+    if (!u.id) u.id = 'u' + i;
+    if (ids.has(u.id)) u.id = u.id + '-' + i;
+    ids.add(u.id);
+    u.quiz = (u.quiz || []).filter(Boolean);
+    if (u.book && !u.book[0] && !u.book[1]) delete u.book;
+    for (const l of u.lessons || []) {
+      if (!l.date) return `בפרק "${n}" יש שיעור בלי תאריך.`;
+      l.items = (l.items || []).filter(([t, h]) => t || h);
+      for (const [t, h] of l.items) if (!/^https?:\/\//.test(h || '')) return `בשיעור "${l.title || fmt(l.date)}" יש קישור שלא מתחיל ב-https://`;
+    }
+    (u.lessons || []).sort((a, b) => a.date.localeCompare(b.date));
+  }
+  d.marks = (d.marks || []).filter(m => m.d || m.t).sort((a, b) => (a.d || '').localeCompare(b.d || ''));
+  d.notes = (d.notes || []).filter(n => n.title || n.text);
+  d.extra = (d.extra || []).filter(x => x.name || x.start);
+  return null;
+}
+
+async function save(message) {
+  const bad = validate(S.data);
+  if (bad) { S.msg = { text: bad }; return false; }
+  try {
+    const box = await encryptData(S.data, S.password);
+    const r = await api(`/contents/${FILE}`, { method: 'PUT', body: JSON.stringify({
+      message, branch: 'main', content: utf8ToB64(JSON.stringify(box)), ...(S.sha ? { sha: S.sha } : {}) }) });
+    if (r.status === 409 || r.status === 422) { S.msg = { text: 'הנתונים השתנו ממכשיר אחר מאז שנכנסת. כדאי להוריד גיבוי, לצאת ולהיכנס מחדש.' }; return false; }
+    if (r.status === 401 || r.status === 403) { S.msg = { text: 'למפתח של GitHub אין הרשאת כתיבה (Contents: Read and write) או שפג תוקפו.' }; return false; }
+    if (!r.ok) { S.msg = { text: 'השמירה נכשלה. נסה שוב בעוד רגע.' }; return false; }
+    S.sha = (await r.json()).content.sha; S.dirty = false;
+    S.msg = { ok: true, text: 'נשמר ✓ האתר של התלמידים יתעדכן תוך 2–3 דקות.' };
+    return true;
+  } catch { S.msg = { text: 'אין חיבור לאינטרנט. השינויים עדיין כאן. נסה לשמור שוב.' }; return false; }
+}
+
+/* ---------- image upload ---------- */
+async function upload(input) {
+  const file = input.files[0]; if (!file) return;
+  const target = input.dataset.upload;
+  S.msg = { ok: true, text: 'מעלה תמונה...' }; viewEditor();
+  try {
+    const bmp = await createImageBitmap(file);
+    const sc = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * sc), height: Math.round(bmp.height * sc) });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    const name = `img/u-${Date.now().toString(36)}.jpg`;
+    const r = await api(`/contents/${name}`, { method: 'PUT', body: JSON.stringify({ message: 'תמונה חדשה', branch: 'main', content: b64 }) });
+    if (!r.ok) throw 0;
+    S.imgs.push(name); set(target, name); markDirty();
+    S.msg = { ok: true, text: 'התמונה עלתה. היא תופיע באתר אחרי שתלחץ "שמירה ופרסום" (בתצוגה המקדימה אולי רק בעוד דקה).' };
+  } catch { S.msg = { text: 'העלאת התמונה נכשלה.' }; }
+  viewEditor();
+}
+
+viewLogin();
+</script>
+</body>
+</html>
