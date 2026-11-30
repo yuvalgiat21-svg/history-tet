@@ -111,6 +111,8 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .wk{aspect-ratio:4/5;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:110px;position:relative}
 .wk.has{background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 35%,var(--line))}
 .wk.tint{background:color-mix(in srgb,var(--c) 5%,var(--card));border-color:color-mix(in srgb,var(--c) 22%,var(--line))}
+.wk.nol{background:repeating-linear-gradient(135deg,var(--soft) 0 9px,var(--card) 9px 18px)}
+.wk.nol .woff{color:var(--mute)}
 .wk.off{background:repeating-linear-gradient(135deg,var(--hol) 0 9px,color-mix(in srgb,var(--hol) 65%,var(--card)) 9px 18px);border-color:var(--holInk)}
 .wk.past{opacity:.55}
 .wk.now{outline:3px solid var(--accent);outline-offset:2px;opacity:1}
@@ -325,14 +327,16 @@ function calendar() {
     const span = topic || rows.find(u => u.start <= we && u.end >= ws); // colour hint for weeks between lessons
     const lessonDay = addDays(ws, LDAY);
     const offAny = !lessons.length && HOLS.some(h => lessonDay >= h.start && lessonDay <= (h.end || h.start)); // the usual lesson day fell in a vacation
+    const noLesson = !lessons.length && !offAny && MARKS.find(m => m.k === 'hol' && m.d && lessonDay >= m.d && lessonDay <= (m.end || m.d)); // e.g. teacher on reserve duty
     const isNow = T >= ws && T <= we;
     const m = P(we).getMonth(), monthName = m !== prevMonth ? MONTHS[m] : '';
     prevMonth = m;
-    const cls = ['wk', fullOff || offAny ? 'off' : topic ? 'has' : span ? 'tint' : '', isNow ? 'now' : '', we < T ? 'past' : '', lessons.length > 1 ? 'multi' : ''].filter(Boolean).join(' ');
+    const cls = ['wk', fullOff || offAny ? 'off' : noLesson ? 'nol' : topic ? 'has' : span ? 'tint' : '', isNow ? 'now' : '', we < T ? 'past' : '', lessons.length > 1 ? 'multi' : ''].filter(Boolean).join(' ');
     let html = `<div class="${cls}"${span && !fullOff && !offAny ? ` style="--c:${esc(span.color)}"` : ''}${isNow ? ' id="thisweek"' : ''}>`;
     if (topic && !fullOff) html += `<div class="wtop" title="${esc(topic.name)}">${esc(topic.name)}</div>`;
     html += `<div class="wd"><span>${isNow ? 'השבוע' : `${fmt(ws)}–${fmt(we)}`}</span>${monthName ? `<b>${monthName}</b>` : ''}</div>`;
     if (fullOff || offAny) html += `<div class="woff"><b>חופש</b><span>${esc(hols.map(h => h.name).join(' · '))}</span></div>`;
+    else if (noLesson) html += `<div class="woff"><b>אין שיעור</b><span>${esc(noLesson.t.replace(/^אין שיעור\s*[–-]\s*/, ''))}</span></div>`;
     lessons.forEach(l => html += `<a class="wl" href="#p-${esc(l.u.id)}" title="${esc(l.title)}"><b>${esc(l.title)}</b><span>יום ${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</span></a>`);
     const chips = [];
     if (!fullOff && !offAny) hols.forEach(h => chips.push(`<span class="tag hol">חופש · ${esc(h.name)}</span>`));
