@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>היסטוריה ט' · מורה: יובל גיאת</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#f4f1ea,#111319);--card:light-dark(#fff,#1a1d27);--ink:light-dark(#1b1c22,#ecebe6);--mute:light-dark(#62657a,#a2a5b4);
@@ -13,8 +13,8 @@
  --hol:light-dark(#d9e6f7,#20314d);--holInk:light-dark(#2b4f86,#a9c6f2);--lw:170px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Frank Ruhl Libre',serif;line-height:1.15;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Heebo,Arial,sans-serif;font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
 a{color:inherit}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -23,7 +23,7 @@ a{color:inherit}
 .top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px #0003}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font:900 22px 'Frank Ruhl Libre',serif;flex:none}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font:900 22px Heebo,Arial,sans-serif;flex:none}
 .brand h1{font-size:clamp(21px,2.6vw,28px)}
 .brand h1 span{font-family:Heebo,sans-serif;font-weight:500;font-size:.72em;color:#cfd6f3}
 .brand small{display:block;color:#a9b3dc;font-size:13px;margin-top:2px}
@@ -62,7 +62,7 @@ main:focus{outline:none}
 a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .art{aspect-ratio:16/9;background:var(--c) center/cover;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:10px 12px}
 .art::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--c) 85%,#000) 0%,transparent 70%)}
-.num{position:relative;font:900 34px/1 'Frank Ruhl Libre',serif;color:#fff;text-shadow:0 2px 8px #0005}
+.num{position:relative;font:900 34px/1 Heebo,Arial,sans-serif;color:#fff;text-shadow:0 2px 8px #0005}
 .chip{position:relative;font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;background:#fff;color:#1b1c22}
 .chip.cur{background:var(--accent);color:#fff}
 .chip.done{background:#e3f2e7;color:#1f6b3a}
@@ -102,50 +102,35 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .side .box+.box{margin-top:12px}
 .locked-msg{text-align:center;padding:36px 16px}
 
-/* gantt */
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin:0 0 10px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.dia{width:11px;height:11px;transform:rotate(45deg);border:3px solid var(--accent);background:#fff;display:inline-block}
-.sq{width:12px;height:12px;border-radius:50%;border:3px solid var(--navy);background:#fff;display:inline-block}
-.holk{width:16px;height:12px;border-radius:3px;background:var(--hol);display:inline-block;border:1px solid var(--holInk)}
-.gscroll{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow-x:auto;overscroll-behavior-x:contain}
-.gantt{min-width:980px;position:relative;padding-bottom:6px}
-.grow{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);min-height:42px;border-bottom:1px dashed var(--line)}
-.grow:last-child{border-bottom:0}
-.glab{position:sticky;right:0;z-index:4;background:var(--card);padding:8px 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);line-height:1.25}
-.glab i{width:10px;height:10px;border-radius:3px;flex:none}
-.gtrack{position:relative}
-.ghead{border-bottom:1px solid var(--line);min-height:34px}
-.ghead .glab{color:var(--mute);font-weight:500;font-size:13px}
-.mon{position:absolute;top:0;bottom:0;font-size:13px;font-weight:800;color:var(--mute);padding:7px 6px;white-space:nowrap;overflow:hidden}
-.overlay{position:absolute;top:0;bottom:0;right:var(--lw);left:0;pointer-events:none;z-index:1}
-.band{position:absolute;top:0;bottom:0;background:var(--hol);opacity:.5}
-.mline{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.now{position:absolute;top:0;bottom:0;width:3px;background:var(--accent);z-index:3;transform:translateX(50%)}
-.now b{position:absolute;top:6px;right:6px;background:var(--accent);color:#fff;font-size:12px;padding:1px 8px;border-radius:999px;white-space:nowrap}
-.bar{position:absolute;top:50%;height:24px;margin-top:-12px;border-radius:7px;z-index:2;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 6px}
-.bar.s-done{opacity:.45}
-.bar.s-cur{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
-.mk{position:absolute;top:50%;z-index:3;width:15px;height:15px;margin-top:-7.5px;transform:translateX(50%) rotate(45deg);background:#fff;border:3px solid var(--accent)}
-.mk.task{transform:translateX(50%);border-radius:50%;border-color:var(--navy)}
-.hblock{position:absolute;top:50%;height:26px;margin-top:-13px;background:var(--hol);border:1px solid var(--holInk);color:var(--holInk);border-radius:6px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;z-index:2;min-width:6px;padding:0 2px}
-.ghint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+/* year calendar */
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.key{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none}
+.key i{width:12px;height:12px;border-radius:4px;flex:none}
+.offk{background:var(--hol);border:1px solid var(--holInk)}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:128px;scroll-margin-top:110px}
+.wk.has{background:color-mix(in srgb,var(--c) 13%,var(--card));border-color:color-mix(in srgb,var(--c) 40%,var(--line));border-top:6px solid var(--c)}
+.wk.two{background:linear-gradient(to left,color-mix(in srgb,var(--c) 13%,var(--card)) 50%,color-mix(in srgb,var(--c2) 13%,var(--card)) 50%);border-top:6px solid;border-image:linear-gradient(to left,var(--c) 50%,var(--c2) 50%) 1}
+.wk.off{background:repeating-linear-gradient(135deg,var(--hol) 0 10px,color-mix(in srgb,var(--hol) 70%,var(--card)) 10px 20px);border-color:var(--holInk);border-top:6px solid var(--holInk)}
+.wk.past{opacity:.62}
+.wk.now{outline:3px solid var(--accent);outline-offset:2px;opacity:1}
+.wh{display:flex;align-items:baseline;gap:8px;padding:8px 10px 2px;flex-wrap:wrap}
+.wh b{font-size:14px;font-weight:800}
+.wk.now .wh b{color:var(--accent)}
+.wh span{font-size:13px;color:var(--mute);font-weight:600}
+.wh em{font-style:normal;margin-inline-start:auto;font-size:12px;font-weight:800;background:var(--navy);color:#fff;border-radius:999px;padding:1px 8px}
+.wt{display:flex;flex-direction:column;gap:2px;padding:0 10px}
+.wt span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.wt i{width:9px;height:9px;border-radius:3px;flex:none}
+.wb{padding:6px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
+.ev{font-size:14px;line-height:1.35;font-weight:600;text-decoration:none;display:block}
+.ev small{font-weight:500;color:var(--mute);font-size:12px}
+a.ev:hover{text-decoration:underline}
+.ev.hol{font-weight:800;color:var(--holInk)}
+.ev.muted{color:var(--mute);font-weight:500;font-size:13px}
+.ev.due{font-size:13px}
+.ev .tag{vertical-align:1px}
 
-/* agenda */
-.agenda{margin-top:30px}
-.agenda .sec-h{margin-bottom:4px}
-.toggle{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
-.month{font:700 19px 'Frank Ruhl Libre',serif;margin:20px 0 8px;color:var(--mute)}
-.ag{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.ag li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
-.ag li:first-child{border-top:0}
-.ag li.past{opacity:.5}
-.ag .dd{font-weight:800;font-size:15px}
-.ag .dd small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
-.ag .what{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.ag .tt{font-weight:600}
-.ag .uu{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
-.ag .uu i{width:8px;height:8px;border-radius:2px}
 .tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;display:inline-block;line-height:1.5}
 .tag.lesson{background:var(--soft);color:var(--ink)}
 .tag.quiz{background:var(--accent);color:#fff}
@@ -153,22 +138,22 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .tag.hol{background:var(--hol);color:var(--holInk)}
 .tag.due{background:light-dark(#fff1d6,#3a2f17);color:light-dark(#8a5a00,#f3c66b)}
 .tag.event{background:light-dark(#efe3f1,#33253a);color:light-dark(#7a3f86,#e3b7ee)}
-.todayrow{background:color-mix(in srgb,var(--accent) 10%,var(--card))}
-.todayrow .dd{color:var(--accent)}
 
+footer a.admin-link{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px}
 .err{text-align:center;color:var(--mute);padding:40px 16px}
 
 .up-narrow{display:none;margin-top:18px}
 @media(max-width:860px){.status,.cbody{grid-template-columns:1fr}.status{margin-bottom:22px}.up-wide{display:none}.up-narrow{display:block}}
 @media(max-width:600px){
- :root{--lw:112px}
  .top-in{padding-top:10px;padding-bottom:10px}
  .tabs{width:100%}.tabs a{flex:1;justify-content:center}
  .brand small{font-size:12px}
- .les li,.ag li{grid-template-columns:1fr;gap:2px}
- .les .d small,.ag .dd small{display:inline;margin-inline-start:6px}
- .glab{font-size:12.5px;padding:8px}
+ .les li{grid-template-columns:1fr;gap:2px}
+ .les .d small{display:inline;margin-inline-start:6px}
+ .weeks{grid-template-columns:1fr 1fr;gap:8px}
+ .wk{min-height:110px}
+ .ev{font-size:13px}
  .tiles{gap:10px}
  .tile{flex-direction:row;border-radius:14px}
  .art{aspect-ratio:auto;width:108px;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px}
@@ -180,7 +165,6 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
  .tb p{font-size:13.5px}
  .tb .dates{padding-top:2px;font-size:12.5px}
 }
-@media(prefers-reduced-motion:no-preference){.bar.s-cur{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{box-shadow:0 0 0 2px var(--card),0 0 0 7px #e0472b55}}}
 @media(prefers-reduced-motion:reduce){a.tile{transition:none}}
 </style>
 </head>
@@ -191,11 +175,11 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
    <span class="logo" aria-hidden="true">ט׳</span>
    <span><h1>היסטוריה ט' <span>· מורה: יובל גיאת</span></h1><small>ט1 + ט8 · רמות ים · תשפ"ז</small></span>
   </a>
-  <nav class="tabs" aria-label="ניווט"><a href="#" data-v="home">הפרקים</a><a href="#gantt" data-v="gantt">גאנט השנה</a></nav>
+  <nav class="tabs" aria-label="ניווט"><a href="#" data-v="home">הפרקים</a><a href="#calendar" data-v="cal">יומן השנה</a></nav>
  </div>
 </header>
 <main id="view" class="wrap" tabindex="-1"><p class="err">טוען...</p></main>
-<footer>היסטוריה ט' · מורה: יובל גיאת · רמות ים · כל פרק נפתח בתאריך השיעור הראשון שלו</footer>
+<footer>היסטוריה ט' · מורה: יובל גיאת · רמות ים · <a href="admin.html" class="admin-link">כניסת מורה</a></footer>
 
 <script>
 (async () => {
@@ -271,7 +255,7 @@ function home() {
   // "what's next" sits beside the next lesson on wide screens, and after the chapter tiles on phones
   const upBox = cls => `<div class="box ${cls}"><div class="k" style="color:var(--mute)">מה בהמשך</div>
       ${items.length ? `<ul class="ahead">${items.map(x => `<li><span class="when">${range(x.d, x.end)}</span><span><span class="tag ${x.k}">${TAGS[x.k]}</span> ${esc(x.t)}</span></li>`).join('')}</ul>` : '<p style="margin:6px 0 0;color:var(--mute)">אין אירועים קרובים.</p>'}
-      <div class="btns"><a class="btn alt" href="#gantt">לגאנט השנה ←</a></div></div>`;
+      <div class="btns"><a class="btn alt" href="#calendar">ליומן השנה ←</a></div></div>`;
   return `
   <div class="today"><b>${dow(T)}, ${today.getDate()} ב${MONTHS[today.getMonth()]} ${today.getFullYear()}</b>${week > 0 && week <= D.weeks ? ` · שבוע ${week} בשנת הלימודים` : ''}${curUnit ? ` · עכשיו לומדים: <b>${esc(curUnit.name)}</b>` : ''}</div>
   <div class="status">
@@ -319,71 +303,62 @@ function chapter(id) {
     </div></div>`;
 }
 
-/* ---------- gantt ---------- */
-let showPast = false;
-function gantt() {
-  const S = P(D.start), E = new Date(S.getTime() + D.weeks * 6048e5);
-  const pct = s => Math.max(0, Math.min(100, (P(s) - S) / (E - S) * 100));
-  const pctEnd = s => pct(iso(new Date(P(s).getTime() + 864e5)));
-  const span = (a, b, min) => `right:${pct(a)}%;width:${Math.max(min, pctEnd(b || a) - pct(a))}%`;
-  const months = [];
-  for (let d = new Date(S.getFullYear(), S.getMonth(), 1, 12); d < E; d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12)) {
-    const nx = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12);
-    const a = Math.max(0, (d - S) / (E - S) * 100), b = Math.min(100, (nx - S) / (E - S) * 100);
-    if (b > a) months.push({ a, b, n: MONTHS[d.getMonth()] });
+/* ---------- year calendar: one cell per week ---------- */
+const SHORT = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const addDays = (s, n) => iso(new Date(P(s).getTime() + n * 864e5));
+function calendar() {
+  // weeks run Sunday–Saturday, from the week the year starts until the last week of the year
+  const first = addDays(D.start, -P(D.start).getDay());
+  const lastDay = addDays(D.start, D.weeks * 7 - 1);
+  const rows = [...UNITS.map((u, i) => ({ ...u, n: i + 1 })), ...EXTRA.filter(x => x.start && x.end)];
+  const cells = [];
+  let prevMonth = -1;
+  for (let ws = first, w = 1; ws <= lastDay; ws = addDays(ws, 7), w++) {
+    const we = addDays(ws, 6), schoolDays = [0, 1, 2, 3, 4].map(k => addDays(ws, k));
+    const inWeek = s => s >= ws && s <= we;
+    const lessons = UNITS.flatMap(u => (u.lessons || []).filter(l => inWeek(l.date)).map(l => ({ ...l, u })));
+    const tasks = UNITS.flatMap(u => tasksOf(u).filter(q => inWeek(q.d)).map(q => ({ ...q, u })));
+    const hols = HOLS.filter(h => h.start <= we && (h.end || h.start) >= ws);
+    const offDays = schoolDays.filter(d => HOLS.some(h => d >= h.start && d <= (h.end || h.start)));
+    const fullHoliday = hols.length && offDays.length === schoolDays.length;
+    const marks = MARKS.filter(m => m.d && m.d <= we && (m.end || m.d) >= ws && !(m.k === 'hol' && inHoliday(m.d)));
+    const events = (CAL.events || []).filter(e => inWeek(e.d));
+    // topic colour: units with a lesson this week, otherwise the unit whose dates cover this week
+    let topics = [...new Set(lessons.map(l => l.u))];
+    if (!topics.length) topics = rows.filter(u => u.start <= we && u.end >= ws).slice(0, 2);
+    const isNow = T >= ws && T <= we, isPast = we < T;
+    const m = P(ws).getMonth(), mEnd = P(we).getMonth();
+    const monthLabel = m !== prevMonth ? MONTHS[m] : (mEnd !== m ? MONTHS[mEnd] : '');
+    prevMonth = mEnd;
+    const bg = fullHoliday ? '' : topics.length === 2
+      ? `--c:${topics[0].color};--c2:${topics[1].color}` : topics.length ? `--c:${topics[0].color}` : '';
+    let body = '';
+    hols.forEach(h => body += `<div class="ev hol">🏖️ חופש: ${esc(h.name)}${h.end && h.end !== h.start ? ` <small>(${range(h.start, h.end)})</small>` : ` <small>(${fmt(h.start)})</small>`}</div>`);
+    lessons.forEach(l => body += `<a class="ev ls" href="#p-${esc(l.u.id)}"><small>${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</small> ${esc(l.title)}</a>`);
+    tasks.forEach(q => body += `<div class="ev ${q.k}"><span class="tag ${q.k}">${TAGS[q.k]}</span> ${esc(q.t === TAGS[q.k] ? q.u.name : q.t)} <small>${fmt(q.d)}</small></div>`);
+    marks.forEach(mk => body += `<div class="ev due">📌 ${esc(mk.t)} <small>${range(mk.d, mk.end)}</small></div>`);
+    events.forEach(e => body += `<div class="ev due">⭐ ${esc(e.t)} <small>${fmt(e.d)}</small></div>`);
+    if (!body && !fullHoliday && topics.length) body = `<div class="ev muted">${esc(topics.map(t => t.name).join(' · '))}</div>`;
+    cells.push(`<div class="wk${fullHoliday ? ' off' : ''}${topics.length === 2 && !fullHoliday ? ' two' : ''}${topics.length ? ' has' : ''}${isNow ? ' now' : ''}${isPast ? ' past' : ''}" style="${bg}"${isNow ? ' id="thisweek"' : ''}>
+      <div class="wh"><b>${isNow ? 'השבוע' : 'שבוע ' + w}</b><span>${fmt(ws)}–${fmt(we)}</span>${monthLabel ? `<em>${monthLabel}</em>` : ''}</div>
+      ${topics.length && !fullHoliday ? `<div class="wt">${topics.map(t => `<span><i style="background:${esc(t.color)}"></i>${t.n ? t.n + '. ' : ''}${esc(t.name)}</span>`).join('')}</div>` : ''}
+      <div class="wb">${body || (fullHoliday ? '' : '<div class="ev muted">—</div>')}</div></div>`);
   }
-  const rows = [...UNITS.map(u => ({ ...u, unit: true })), ...EXTRA];
-  const bar = u => { const st = status(u); return `<div class="bar s-${st}" title="${esc(u.name)} · ${range(u.start, u.end)}" style="${span(u.start, u.end, .8)};background:${esc(u.color)}">${st === 'cur' ? 'עכשיו' : ''}</div>`; };
-  const marks = u => tasksOf(u).map(q => `<span class="mk ${q.k === 'task' ? 'task' : ''}" title="${TAGS[q.k]} · ${fmt(q.d)} · ${esc(q.t)}" style="right:${pct(q.d)}%"></span>`).join('');
-  const extraHol = MARKS.filter(m => m.k === 'hol' && m.d && !inHoliday(m.d));
-  const holRow = HOLS.map(h => `<div class="hblock" title="${esc(h.name)} · ${range(h.start, h.end)}" style="${span(h.start, h.end, .5)}">${esc(h.name)}</div>`).join('')
-    + extraHol.map(m => `<div class="hblock" title="${esc(m.t)} · ${range(m.d, m.end)}" style="${span(m.d, m.end, .5)}"></div>`).join('');
-  const nowIn = T >= D.start && P(T) < E;
-  const list = agendaItems().filter(x => showPast || (x.end || x.d) >= T);
-  let lastM = '', html = '';
-  list.forEach(x => {
-    const m = P(x.d).getMonth() + '-' + P(x.d).getFullYear();
-    if (m !== lastM) { if (lastM) html += '</ul>'; html += `<h3 class="month">${MONTHS[P(x.d).getMonth()]} ${P(x.d).getFullYear()}</h3><ul class="ag">`; lastM = m; }
-    const isToday = x.d <= T && (x.end || x.d) >= T;
-    html += `<li class="${(x.end || x.d) < T ? 'past' : ''}${isToday ? ' todayrow' : ''}"><span class="dd">${range(x.d, x.end)}<small>${isToday ? 'היום' : dow(x.d)}</small></span>
-      <span class="what"><span class="tag ${x.k}">${TAGS[x.k]}</span><span class="tt">${esc(x.t)}</span>${x.u ? `<span class="uu"><i style="background:${esc(x.u.color)}"></i>${esc(x.u.name)}</span>` : ''}</span></li>`;
-  });
-  if (lastM) html += '</ul>';
-  return `<div class="sec-h"><h2>גאנט השנה</h2><p>${dow(T)} ${today.getDate()}.${today.getMonth() + 1} · הקו האדום מסמן את היום</p></div>
-  <div class="legend"><span><i class="dia"></i> בוחן</span><span><i class="sq"></i> מטלה</span><span><i class="holk"></i> חג / חופשה</span><span>פס חיוור = כבר למדנו · פס עם מסגרת = עכשיו</span></div>
-  <div class="gscroll" id="gs"><div class="gantt">
-    <div class="overlay">${months.slice(1).map(m => `<span class="mline" style="right:${m.a}%"></span>`).join('')}
-      ${HOLS.map(h => `<span class="band" style="${span(h.start, h.end, .3)}"></span>`).join('')}
-      ${nowIn ? `<span class="now" style="right:${pct(T)}%"><b>היום</b></span>` : ''}</div>
-    <div class="grow ghead"><div class="glab">חודש</div><div class="gtrack">${months.map(m => `<span class="mon" style="right:${m.a}%;width:${m.b - m.a}%">${m.n}</span>`).join('')}</div></div>
-    ${rows.map((u, i) => `<div class="grow"><div class="glab"><i style="background:${esc(u.color)}"></i>${u.unit ? `${i + 1}. ` : ''}${esc(u.name)}</div><div class="gtrack">${bar(u)}${u.unit ? marks(u) : ''}</div></div>`).join('')}
-    <div class="grow"><div class="glab"><i class="holk" style="width:10px;height:10px"></i>חגים וחופשות</div><div class="gtrack">${holRow}</div></div>
-  </div></div>
-  <p class="ghint">בטלפון גוללים את הגאנט הצידה. מעבר עם העכבר על סימן מראה את הפרטים.</p>
-  <section class="agenda">
-    <div class="sec-h"><h2>${showPast ? 'כל השנה' : 'מה לפנינו'}</h2><button class="toggle" id="tg">${showPast ? 'להציג רק מה שלפנינו' : 'להציג גם מה שכבר עבר'}</button></div>
-    ${html || '<p class="err">אין אירועים.</p>'}
-  </section>`;
+  return `<div class="sec-h"><h2>יומן השנה</h2><p>כל משבצת היא שבוע. השבוע הנוכחי מסומן באדום.</p></div>
+  <div class="keys">${rows.map(u => `<a ${u.n ? `href="#p-${esc(u.id)}"` : ''} class="key"><i style="background:${esc(u.color)}"></i>${u.n ? u.n + '. ' : ''}${esc(u.name)}</a>`).join('')}<span class="key"><i class="offk"></i>חופש</span></div>
+  <div class="weeks">${cells.join('')}</div>`;
 }
 
 /* ---------- router ---------- */
 function render() {
   const h = location.hash;
-  const v = h.startsWith('#gantt') ? 'gantt' : 'home';
+  const v = h.startsWith('#gantt') || h.startsWith('#calendar') ? 'cal' : 'home';
   document.querySelectorAll('.tabs a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  view.innerHTML = h.startsWith('#p-') ? chapter(decodeURIComponent(h.slice(3))) : v === 'gantt' ? gantt() : home();
-  if (v === 'gantt') {
-    document.getElementById('tg').onclick = () => { showPast = !showPast; render(); };
-    const gs = document.getElementById('gs'), now = gs.querySelector('.now');
-    // bring "today" into view a little left of the labels, so the weeks ahead are visible
-    if (now) {
-      const r = gs.getBoundingClientRect(), n = now.getBoundingClientRect(), lw = gs.querySelector('.glab').offsetWidth;
-      gs.scrollLeft += n.left - (r.right - lw - (r.width - lw) * 0.22);
-    }
-  }
+  view.innerHTML = h.startsWith('#p-') ? chapter(decodeURIComponent(h.slice(3))) : v === 'cal' ? calendar() : home();
+  if (v === 'cal') requestAnimationFrame(() => document.getElementById('thisweek')?.scrollIntoView({ block: 'center' }));
 }
 if (PREVIEW) history.replaceState(null, '', location.pathname + location.search + '#');
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { scrollTo(0, 0); render(); });
 render();
 })();
 </script>

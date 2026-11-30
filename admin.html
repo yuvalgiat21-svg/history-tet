@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <title>ניהול · היסטוריה ט'</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#f7f4ec,#12141c);--card:light-dark(#fff,#1b1f2b);--ink:light-dark(#1c1d24,#ecebe6);--mute:light-dark(#5d6070,#a3a6b4);
  --sea:#1f2a55;--now:#e0472b;--sand:light-dark(#e9dfc6,#3a3524);--line:light-dark(#dcd6c6,#2c3142);--ok:#1f6b3a;--field:light-dark(#fbfaf6,#151823)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Frank Ruhl Libre',serif;margin:0;line-height:1.15}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Heebo,Arial,sans-serif;font-weight:800;margin:0;line-height:1.15}
 .top{background:var(--sea);color:#fff;padding:14px max(4vw,16px)}
 .top .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .top h1{font-size:24px}
@@ -54,7 +54,7 @@ details.unit>summary::-webkit-details-marker{display:none}
 details.unit>summary h3{font-size:20px}
 details.unit>summary .d{font-size:14px;color:var(--mute);white-space:nowrap}
 .ubody{padding:0 16px 16px}
-.sub{font-family:'Frank Ruhl Libre',serif;font-size:18px;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.sub{font-family:Heebo,Arial,sans-serif;font-size:18px;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 .lesson{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
 .lhead{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:8px;align-items:end}
 .item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;margin-top:8px;align-items:center}
@@ -138,7 +138,7 @@ function viewLogin(err) {
       S.sha = j.sha;
       try { S.data = await decryptData(JSON.parse(b64ToUtf8(j.content)), S.password); }
       catch { return viewLogin('הסיסמה שגויה.'); }
-      normalize(S.data); await loadCal(); await loadImgs(); viewEditor();
+      normalize(S.data); await loadCal(); await loadImgs(); await applyPending(); viewEditor();
     } catch { viewLogin('אין חיבור לאינטרנט, או ש-GitHub לא זמין כרגע.'); }
   });
 }
@@ -189,6 +189,28 @@ async function loadCal() {
   } catch {}
   cal.holidays ||= []; cal.events ||= [];
   S.data.__cal = cal; S.calOrig = JSON.stringify(cal);
+}
+
+// Updates prepared without the password (links for chapters that are already open, images) wait in pending.json.
+// They are merged on login; the file is deleted after the next successful save.
+async function applyPending() {
+  S.pendingSha = null;
+  try {
+    const r = await api('/contents/pending.json?ref=main');
+    if (!r.ok) return;
+    const j = await r.json(); S.pendingSha = j.sha;
+    let n = 0;
+    for (const o of JSON.parse(b64ToUtf8(j.content)).ops || []) {
+      const u = S.data.units.find(x => x.id === o.unit); if (!u) continue;
+      if (o.op === 'set' && u[o.field] !== o.value) { u[o.field] = o.value; n++; }
+      if (o.op === 'lessonItems') {
+        const l = (u.lessons || []).find(x => x.date === o.date); if (!l) continue;
+        l.items ||= [];
+        for (const it of o.items) if (!l.items.some(x => x[1] === it[1])) { l.items.push(it); n++; }
+      }
+    }
+    if (n) { S.dirty = true; S.msg = { ok: true, text: `נטענו ${n} עדכונים מוכנים (קישורים ותמונות). בדוק ולחץ "שמירה ופרסום" כדי שיופיעו באתר.` }; }
+  } catch {}
 }
 
 async function loadImgs() {
@@ -435,6 +457,9 @@ async function save(message) {
     if (r.status === 401 || r.status === 403) { S.msg = { text: 'למפתח של GitHub אין הרשאת כתיבה (Contents: Read and write) או שפג תוקפו.' }; return false; }
     if (!r.ok) { S.msg = { text: 'השמירה נכשלה. נסה שוב בעוד רגע.' }; return false; }
     S.sha = (await r.json()).content.sha; S.dirty = false;
+    if (S.pendingSha) {
+      try { const rd = await api('/contents/pending.json', { method: 'DELETE', body: JSON.stringify({ message: 'עדכונים מוכנים נשמרו', sha: S.pendingSha, branch: 'main' }) }); if (rd.ok) S.pendingSha = null; } catch {}
+    }
     S.msg = { ok: true, text: 'נשמר ✓ האתר של התלמידים יתעדכן תוך 2–3 דקות.' };
     return true;
   } catch { S.msg = { text: 'אין חיבור לאינטרנט. השינויים עדיין כאן. נסה לשמור שוב.' }; return false; }
