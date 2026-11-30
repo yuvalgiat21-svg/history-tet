@@ -107,29 +107,30 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .key{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none}
 .key i{width:12px;height:12px;border-radius:4px;flex:none}
 .offk{background:var(--hol);border:1px solid var(--holInk)}
-.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
-.wk{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:128px;scroll-margin-top:110px}
-.wk.has{background:color-mix(in srgb,var(--c) 13%,var(--card));border-color:color-mix(in srgb,var(--c) 40%,var(--line));border-top:6px solid var(--c)}
-.wk.two{background:linear-gradient(to left,color-mix(in srgb,var(--c) 13%,var(--card)) 50%,color-mix(in srgb,var(--c2) 13%,var(--card)) 50%);border-top:6px solid;border-image:linear-gradient(to left,var(--c) 50%,var(--c2) 50%) 1}
-.wk.off{background:repeating-linear-gradient(135deg,var(--hol) 0 10px,color-mix(in srgb,var(--hol) 70%,var(--card)) 10px 20px);border-color:var(--holInk);border-top:6px solid var(--holInk)}
-.wk.past{opacity:.62}
+.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.wk{aspect-ratio:4/5;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:110px;position:relative}
+.wk.has{background:color-mix(in srgb,var(--c) 9%,var(--card));border-color:color-mix(in srgb,var(--c) 35%,var(--line))}
+.wk.off{background:repeating-linear-gradient(135deg,var(--hol) 0 9px,color-mix(in srgb,var(--hol) 65%,var(--card)) 9px 18px);border-color:var(--holInk)}
+.wk.past{opacity:.55}
 .wk.now{outline:3px solid var(--accent);outline-offset:2px;opacity:1}
-.wh{display:flex;align-items:baseline;gap:8px;padding:8px 10px 2px;flex-wrap:wrap}
-.wh b{font-size:14px;font-weight:800}
-.wk.now .wh b{color:var(--accent)}
-.wh span{font-size:13px;color:var(--mute);font-weight:600}
-.wh em{font-style:normal;margin-inline-start:auto;font-size:12px;font-weight:800;background:var(--navy);color:#fff;border-radius:999px;padding:1px 8px}
-.wt{display:flex;flex-direction:column;gap:2px;padding:0 10px}
-.wt span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:color-mix(in srgb,var(--ink) 80%,transparent)}
-.wt i{width:9px;height:9px;border-radius:3px;flex:none}
-.wb{padding:6px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
-.ev{font-size:14px;line-height:1.35;font-weight:600;text-decoration:none;display:block}
-.ev small{font-weight:500;color:var(--mute);font-size:12px}
-a.ev:hover{text-decoration:underline}
-.ev.hol{font-weight:800;color:var(--holInk)}
-.ev.muted{color:var(--mute);font-weight:500;font-size:13px}
-.ev.due{font-size:13px}
-.ev .tag{vertical-align:1px}
+.wtop{background:var(--c);color:#fff;font-size:12px;font-weight:800;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.wd{font-size:11.5px;color:var(--mute);font-weight:600;padding:5px 8px 0;display:flex;justify-content:space-between;gap:4px}
+.wd b{color:var(--ink);font-weight:800}
+.wk.now .wd,.wk.now .wd b{color:var(--accent);font-weight:800}
+.wl{padding:4px 8px 0;text-decoration:none;color:inherit;display:block}
+.wl b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.3;font-weight:700}
+.wk.multi .wl b{-webkit-line-clamp:1;font-size:12px;line-height:1.3}
+.wk.multi .wl span{font-size:11px;margin-top:0}
+.wk.multi .wl{padding-top:3px}
+.wl span{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:2px}
+a.wl:hover b{text-decoration:underline}
+.wfoot{margin-top:auto;padding:0 8px 7px;display:flex;flex-wrap:wrap;gap:4px}
+.wfoot .tag{font-size:11px;padding:1px 7px}
+.woff{margin:auto;text-align:center;color:var(--holInk);padding:8px}
+.woff b{display:block;font-size:17px;font-weight:800}
+.woff span{font-size:12.5px;font-weight:700}
+@media(max-width:1100px){.weeks{grid-template-columns:repeat(4,minmax(0,1fr))}.wk{aspect-ratio:1/1}}
+@media(max-width:600px){.weeks{grid-template-columns:repeat(2,minmax(0,1fr))}.wk{aspect-ratio:auto;min-height:150px}}
 
 .tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;display:inline-block;line-height:1.5}
 .tag.lesson{background:var(--soft);color:var(--ink)}
@@ -151,9 +152,6 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
  .brand small{font-size:12px}
  .les li{grid-template-columns:1fr;gap:2px}
  .les .d small{display:inline;margin-inline-start:6px}
- .weeks{grid-template-columns:1fr 1fr;gap:8px}
- .wk{min-height:110px}
- .ev{font-size:13px}
  .tiles{gap:10px}
  .tile{flex-direction:row;border-radius:14px}
  .art{aspect-ratio:auto;width:108px;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px}
@@ -303,49 +301,40 @@ function chapter(id) {
     </div></div>`;
 }
 
-/* ---------- year calendar: one cell per week ---------- */
+/* ---------- year calendar: one cell per week (topic, lesson name, lesson date) ---------- */
 const SHORT = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const addDays = (s, n) => iso(new Date(P(s).getTime() + n * 864e5));
 function calendar() {
-  // weeks run Sunday–Saturday, from the week the year starts until the last week of the year
-  const first = addDays(D.start, -P(D.start).getDay());
+  const first = addDays(D.start, -P(D.start).getDay());           // weeks run Sunday–Saturday
   const lastDay = addDays(D.start, D.weeks * 7 - 1);
   const rows = [...UNITS.map((u, i) => ({ ...u, n: i + 1 })), ...EXTRA.filter(x => x.start && x.end)];
   const cells = [];
   let prevMonth = -1;
-  for (let ws = first, w = 1; ws <= lastDay; ws = addDays(ws, 7), w++) {
-    const we = addDays(ws, 6), schoolDays = [0, 1, 2, 3, 4].map(k => addDays(ws, k));
-    const inWeek = s => s >= ws && s <= we;
+  for (let ws = first; ws <= lastDay; ws = addDays(ws, 7)) {
+    const we = addDays(ws, 6), inWeek = s => s >= ws && s <= we;
+    const schoolDays = [0, 1, 2, 3, 4].map(k => addDays(ws, k));
     const lessons = UNITS.flatMap(u => (u.lessons || []).filter(l => inWeek(l.date)).map(l => ({ ...l, u })));
-    const tasks = UNITS.flatMap(u => tasksOf(u).filter(q => inWeek(q.d)).map(q => ({ ...q, u })));
+    const tasks = UNITS.flatMap(u => tasksOf(u).filter(q => inWeek(q.d)));
     const hols = HOLS.filter(h => h.start <= we && (h.end || h.start) >= ws);
-    const offDays = schoolDays.filter(d => HOLS.some(h => d >= h.start && d <= (h.end || h.start)));
-    const fullHoliday = hols.length && offDays.length === schoolDays.length;
-    const marks = MARKS.filter(m => m.d && m.d <= we && (m.end || m.d) >= ws && !(m.k === 'hol' && inHoliday(m.d)));
-    const events = (CAL.events || []).filter(e => inWeek(e.d));
-    // topic colour: units with a lesson this week, otherwise the unit whose dates cover this week
-    let topics = [...new Set(lessons.map(l => l.u))];
-    if (!topics.length) topics = rows.filter(u => u.start <= we && u.end >= ws).slice(0, 2);
-    const isNow = T >= ws && T <= we, isPast = we < T;
-    const m = P(ws).getMonth(), mEnd = P(we).getMonth();
-    const monthLabel = m !== prevMonth ? MONTHS[m] : (mEnd !== m ? MONTHS[mEnd] : '');
-    prevMonth = mEnd;
-    const bg = fullHoliday ? '' : topics.length === 2
-      ? `--c:${topics[0].color};--c2:${topics[1].color}` : topics.length ? `--c:${topics[0].color}` : '';
-    let body = '';
-    hols.forEach(h => body += `<div class="ev hol">🏖️ חופש: ${esc(h.name)}${h.end && h.end !== h.start ? ` <small>(${range(h.start, h.end)})</small>` : ` <small>(${fmt(h.start)})</small>`}</div>`);
-    lessons.forEach(l => body += `<a class="ev ls" href="#p-${esc(l.u.id)}"><small>${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</small> ${esc(l.title)}</a>`);
-    tasks.forEach(q => body += `<div class="ev ${q.k}"><span class="tag ${q.k}">${TAGS[q.k]}</span> ${esc(q.t === TAGS[q.k] ? q.u.name : q.t)} <small>${fmt(q.d)}</small></div>`);
-    marks.forEach(mk => body += `<div class="ev due">📌 ${esc(mk.t)} <small>${range(mk.d, mk.end)}</small></div>`);
-    events.forEach(e => body += `<div class="ev due">⭐ ${esc(e.t)} <small>${fmt(e.d)}</small></div>`);
-    if (!body && !fullHoliday && topics.length) body = `<div class="ev muted">${esc(topics.map(t => t.name).join(' · '))}</div>`;
-    cells.push(`<div class="wk${fullHoliday ? ' off' : ''}${topics.length === 2 && !fullHoliday ? ' two' : ''}${topics.length ? ' has' : ''}${isNow ? ' now' : ''}${isPast ? ' past' : ''}" style="${bg}"${isNow ? ' id="thisweek"' : ''}>
-      <div class="wh"><b>${isNow ? 'השבוע' : 'שבוע ' + w}</b><span>${fmt(ws)}–${fmt(we)}</span>${monthLabel ? `<em>${monthLabel}</em>` : ''}</div>
-      ${topics.length && !fullHoliday ? `<div class="wt">${topics.map(t => `<span><i style="background:${esc(t.color)}"></i>${t.n ? t.n + '. ' : ''}${esc(t.name)}</span>`).join('')}</div>` : ''}
-      <div class="wb">${body || (fullHoliday ? '' : '<div class="ev muted">—</div>')}</div></div>`);
+    const fullOff = hols.length && schoolDays.every(d => HOLS.some(h => d >= h.start && d <= (h.end || h.start)));
+    const topic = lessons[0]?.u || rows.find(u => u.start <= we && u.end >= ws);
+    const isNow = T >= ws && T <= we;
+    const m = P(we).getMonth(), monthName = m !== prevMonth ? MONTHS[m] : '';
+    prevMonth = m;
+    const cls = ['wk', fullOff ? 'off' : topic ? 'has' : '', isNow ? 'now' : '', we < T ? 'past' : '', lessons.length > 1 ? 'multi' : ''].filter(Boolean).join(' ');
+    let html = `<div class="${cls}"${topic && !fullOff ? ` style="--c:${esc(topic.color)}"` : ''}${isNow ? ' id="thisweek"' : ''}>`;
+    if (topic && !fullOff) html += `<div class="wtop" title="${esc(topic.name)}">${esc(topic.name)}</div>`;
+    html += `<div class="wd"><span>${isNow ? 'השבוע' : `${fmt(ws)}–${fmt(we)}`}</span>${monthName ? `<b>${monthName}</b>` : ''}</div>`;
+    if (fullOff) html += `<div class="woff"><b>חופש</b><span>${esc(hols.map(h => h.name).join(' · '))}</span></div>`;
+    lessons.forEach(l => html += `<a class="wl" href="#p-${esc(l.u.id)}" title="${esc(l.title)}"><b>${esc(l.title)}</b><span>יום ${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</span></a>`);
+    const chips = [];
+    if (!fullOff) hols.forEach(h => chips.push(`<span class="tag hol">חופש · ${esc(h.name)}</span>`));
+    tasks.forEach(q => chips.push(`<span class="tag ${q.k}">${TAGS[q.k]} ${fmt(q.d)}</span>`));
+    if (chips.length) html += `<div class="wfoot">${chips.join('')}</div>`;
+    cells.push(html + '</div>');
   }
-  return `<div class="sec-h"><h2>יומן השנה</h2><p>כל משבצת היא שבוע. השבוע הנוכחי מסומן באדום.</p></div>
-  <div class="keys">${rows.map(u => `<a ${u.n ? `href="#p-${esc(u.id)}"` : ''} class="key"><i style="background:${esc(u.color)}"></i>${u.n ? u.n + '. ' : ''}${esc(u.name)}</a>`).join('')}<span class="key"><i class="offk"></i>חופש</span></div>
+  return `<div class="sec-h"><h2>יומן השנה</h2><p>כל משבצת היא שבוע · השבוע הנוכחי במסגרת אדומה</p></div>
+  <div class="keys">${rows.map(u => `<a ${u.n ? `href="#p-${esc(u.id)}"` : ''} class="key"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</a>`).join('')}<span class="key"><i class="offk"></i>חופש</span></div>
   <div class="weeks">${cells.join('')}</div>`;
 }
 
