@@ -30,6 +30,9 @@ a{color:inherit}
 .tabs{display:flex;gap:6px;background:#ffffff14;padding:4px;border-radius:999px}
 .tabs a{text-decoration:none;font-weight:700;font-size:15px;padding:8px 18px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;color:#dfe4f8}
 .tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+.hright{display:flex;align-items:center;gap:10px}
+.tlogin{color:#dfe4f8;text-decoration:none;font-size:14px;font-weight:700;border:1px solid #ffffff40;border-radius:999px;padding:7px 14px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.tlogin:hover{background:#ffffff1a}
 .pv{background:var(--accent);color:#fff;text-align:center;padding:6px 16px;font-weight:700;font-size:14px}
 
 main{padding:24px 0 48px}
@@ -160,7 +163,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
 @media(max-width:860px){.status,.cbody{grid-template-columns:1fr}.status{margin-bottom:22px}.up-wide{display:none}.up-narrow{display:block}}
 @media(max-width:600px){
  .top-in{padding-top:10px;padding-bottom:10px}
- .tabs{width:100%}.tabs a{flex:1;justify-content:center}
+ .hright{width:100%}.tabs{flex:1}.tabs a{flex:1;justify-content:center}.tlogin{font-size:13px;padding:6px 10px}
  .brand small{font-size:12px}
  .les li{grid-template-columns:1fr;gap:2px}
  .les .d small{display:inline;margin-inline-start:6px}
@@ -185,11 +188,11 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
    <span class="logo" aria-hidden="true">ט׳</span>
    <span><h1>היסטוריה ט' <span>· מורה: יובל גיאת</span></h1><small>ט1 + ט8 · רמות ים · תשפ"ז</small></span>
   </a>
-  <nav class="tabs" aria-label="ניווט"><a href="#" data-v="home">הפרקים</a><a href="#calendar" data-v="cal">יומן השנה</a></nav>
+  <div class="hright"><nav class="tabs" aria-label="ניווט"><a href="#" data-v="home">הפרקים</a><a href="#calendar" data-v="cal">יומן השנה</a></nav><a class="tlogin" href="admin.html">כניסת מורה</a></div>
  </div>
 </header>
 <main id="view" class="wrap" tabindex="-1"><p class="err">טוען...</p></main>
-<footer>היסטוריה ט' · מורה: יובל גיאת · רמות ים · <a href="admin.html" class="admin-link">כניסת מורה</a></footer>
+<footer>היסטוריה ט' · מורה: יובל גיאת · רמות ים</footer>
 
 <script>
 (async () => {
