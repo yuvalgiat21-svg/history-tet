@@ -74,8 +74,9 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .tb p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.45}
 .tb .dates{margin-top:auto;padding-top:6px;font-size:13.5px;font-weight:700;color:var(--mute)}
 .tile.s-cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.tile.lock .art{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,var(--card)) 0 14px,color-mix(in srgb,var(--c) 45%,var(--card)) 14px 28px)}
+.tile.lock .art:not([style*=url]){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,var(--card)) 0 14px,color-mix(in srgb,var(--c) 45%,var(--card)) 14px 28px)}
 .tile.lock .tb h3,.tile.lock .tb p{opacity:.7}
+.tile.lock .art[style*=url]{filter:grayscale(.55) brightness(.92)}
 
 /* chapter page */
 .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;color:var(--mute);margin-bottom:12px;min-height:40px}
@@ -285,7 +286,7 @@ function home() {
   <div class="sec-h"><h2>הפרקים של השנה</h2><p>${UNITS.length} פרקים · פרק נפתח כשמגיעים אליו בכיתה</p></div>
   <div class="tiles">${UNITS.map((u, i) => {
     const o = unitOpen(u), st = status(u);
-    const inner = `<div class="art" style="${o && u.img ? `background-image:url('${esc(u.img)}')` : ''}"><span class="num">${i + 1}</span>${chip(u)}</div>
+    const inner = `<div class="art" style="${u.img ? `background-image:url('${esc(u.img)}')` : ''}"><span class="num">${i + 1}</span>${chip(u)}</div>
       <div class="tb"><h3>${esc(u.name)}</h3><p>${esc(u.tag)}</p><div class="dates">${fmt(u.start)} – ${fmt(u.end)}</div></div>`;
     return o ? `<a class="tile s-${st}" href="#p-${esc(u.id)}" style="--c:${esc(u.color)}">${inner}</a>`
              : `<div class="tile lock" style="--c:${esc(u.color)}" aria-label="${esc(u.name)} – נעול עד ${fmt(u.start)}">${inner}</div>`;
@@ -298,7 +299,7 @@ function chapter(id) {
   const i = UNITS.findIndex(u => u.id === id), u = UNITS[i];
   if (!u) return home();
   const back = '<a class="back" href="#">→ כל הפרקים</a>';
-  const head = `<div class="chead" style="--c:${esc(u.color)};${unitOpen(u) && u.img ? `background-image:url('${esc(u.img)}')` : ''}"><div>
+  const head = `<div class="chead" style="--c:${esc(u.color)};${u.img ? `background-image:url('${esc(u.img)}')` : ''}"><div>
       <div class="n">פרק ${i + 1} · ${fmt(u.start)} – ${fmt(u.end)}</div><h2>${esc(u.name)}</h2><p>${esc(u.tag)}</p></div></div>`;
   if (!unitOpen(u)) return back + head + `<div class="box locked-msg" style="margin-top:18px"><h3>🔒 הפרק ייפתח ב${dow(u.start)} ${fmt(u.start)}</h3><p style="color:var(--mute);margin:6px 0 0">החומרים יופיעו כאן ביום השיעור הראשון של הפרק.</p></div>`;
   const tasks = tasksOf(u);

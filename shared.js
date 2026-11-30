@@ -45,8 +45,8 @@ export function toPublic(data, today) {
       const lo = open && !!l.date && l.date <= today;
       return { date: l.date, title: l.title, open: lo, items: lo ? (l.items || []) : [] };
     });
-    const base = { id: u.id, name: u.name, color: u.color, start: u.start, end: u.end, quiz: u.quiz || [], tag: u.tag, open, lessons };
-    return open ? { ...base, big: u.big, skills: u.skills || [], img: u.img, book: u.book, note: u.note } : base;
+    const base = { id: u.id, name: u.name, color: u.color, img: u.img, start: u.start, end: u.end, quiz: u.quiz || [], tag: u.tag, open, lessons }; // images are not secret
+    return open ? { ...base, big: u.big, skills: u.skills || [], book: u.book, note: u.note } : base;
   });
   return { start: data.start, weeks: data.weeks, hero: data.hero, units, extra: data.extra || [], marks: data.marks || [], notes: data.notes || [] };
 }
