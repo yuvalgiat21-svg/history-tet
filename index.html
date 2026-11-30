@@ -343,7 +343,6 @@ function calendar() {
     else if (noLesson) html += `<div class="woff"><b>אין שיעור</b><span>${esc(noLesson.t.replace(/^אין שיעור\s*[–-]\s*/, ''))}</span></div>`;
     lessons.forEach(l => html += `<a class="wl" href="#p-${esc(l.u.id)}" title="${esc(l.title)}"><b>${esc(l.title)}</b><span>יום ${SHORT[P(l.date).getDay()]} ${fmt(l.date)}</span></a>`);
     const chips = [];
-    if (!fullOff && !offAny) hols.forEach(h => chips.push(`<span class="tag hol">חופש · ${esc(h.name)}</span>`));
     tasks.forEach(q => chips.push(`<span class="tag ${q.k}">${TAGS[q.k]} ${fmt(q.d)}</span>`));
     if (chips.length) html += `<div class="wfoot">${chips.join('')}</div>`;
     const md = P(lessonDay), key = md.getFullYear() * 12 + md.getMonth();
