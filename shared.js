@@ -43,7 +43,7 @@ export function toPublic(data, today) {
     const open = !!u.start && u.start <= today;
     const lessons = (u.lessons || []).map(l => {
       const lo = open && !!l.date && l.date <= today;
-      return { date: l.date, title: l.title, open: lo, items: lo ? (l.items || []) : [] };
+      return { date: l.date, title: l.title, open: lo, items: lo ? (l.items || []).filter(i => i[2] !== 'teacher') : [] }; // teacher-only links (e.g. Canva edit) stay private
     });
     const base = { id: u.id, name: u.name, color: u.color, img: u.img, start: u.start, end: u.end, quiz: u.quiz || [], tag: u.tag, open, lessons }; // images are not secret
     return open ? { ...base, big: u.big, skills: u.skills || [], book: u.book, note: u.note } : base;

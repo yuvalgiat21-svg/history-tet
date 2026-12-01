@@ -98,6 +98,7 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .les .it{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .les .it a{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 13px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .les .it a:hover{border-color:var(--c)}
+.les .it a.edit{background:#fff4dd;border-color:#f0d9a6;color:#8a5a00}
 .les li.lk{opacity:.55}
 .les li.lk .t::after{content:' · 🔒 ייפתח בתאריך השיעור';font-weight:400;font-size:13.5px}
 .side h4{margin:0 0 6px;font-size:15px}
@@ -107,7 +108,13 @@ a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
 .locked-msg{text-align:center;padding:36px 16px}
 
 /* year calendar */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:baseline;gap:10px}
+.stat b{font:800 26px/1 Heebo,Arial,sans-serif;color:light-dark(var(--navy),#c9d3ff)}
+.stat:first-child b{color:var(--accent)}
+.stat span{font-size:14px;color:var(--mute);font-weight:600;line-height:1.3}
 .keys{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.key small{font-weight:800;color:var(--mute);font-size:12px}
 .key{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none}
 .key i{width:12px;height:12px;border-radius:4px;flex:none}
 .offk{background:var(--hol);border:1px solid var(--holInk)}
@@ -161,7 +168,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
 .err{text-align:center;color:var(--mute);padding:40px 16px}
 
 .up-narrow{display:none;margin-top:18px}
-@media(max-width:860px){.status,.cbody{grid-template-columns:1fr}.status{margin-bottom:22px}.up-wide{display:none}.up-narrow{display:block}}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.status,.cbody{grid-template-columns:1fr}.status{margin-bottom:22px}.up-wide{display:none}.up-narrow{display:block}}
 @media(max-width:600px){
  .top-in{padding-top:10px;padding-bottom:10px}
  .hright{width:100%}.tabs{flex:1}.tabs a{flex:1;justify-content:center}.tlogin{font-size:13px;padding:6px 10px}
@@ -304,8 +311,8 @@ function chapter(id) {
   if (!unitOpen(u)) return back + head + `<div class="box locked-msg" style="margin-top:18px"><h3>🔒 הפרק ייפתח ב${dow(u.start)} ${fmt(u.start)}</h3><p style="color:var(--mute);margin:6px 0 0">החומרים יופיעו כאן ביום השיעור הראשון של הפרק.</p></div>`;
   const tasks = tasksOf(u);
   const les = (u.lessons || []).map(l => {
-    const o = lessonOpen(l), items = l.items || [];
-    return `<li class="${o ? '' : 'lk'}"><span class="d">${fmt(l.date)}<small>${dow(l.date)}</small></span><div><div class="t">${esc(l.title)}</div>${o && items.length ? '<div class="it">' + items.map(([t, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('') + '</div>' : ''}</div></li>`;
+    const o = lessonOpen(l), items = (l.items || []).filter(i => PREVIEW || i[2] !== 'teacher'); // teacher-only links never reach public.json anyway
+    return `<li class="${o ? '' : 'lk'}"><span class="d">${fmt(l.date)}<small>${dow(l.date)}</small></span><div><div class="t">${esc(l.title)}</div>${o && items.length ? '<div class="it">' + items.map(([t, h, c]) => `<a${c === 'teacher' ? ' class="edit"' : ''} href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('') + '</div>' : ''}</div></li>`;
   }).join('');
   return back + head + `<div class="cbody" style="--c:${esc(u.color)}">
     <div class="box">${u.big ? `<div class="big"><small>הרעיון הגדול</small>${esc(u.big)}</div>` : ''}<ul class="les">${les}</ul>
@@ -359,8 +366,20 @@ function calendar() {
     months.at(-1).cells.push(html + '</div>');
     if (isNow) months.at(-1).now = true;
   }
+  // where are we: meetings left (distinct lesson dates) and lessons per topic
+  const dates = [...new Set(UNITS.flatMap(u => (u.lessons || []).map(l => l.date)))].sort();
+  const left = dates.filter(d => d >= T);
+  const semEnd = (MARKS.find(m => /תעודות מחצית/.test(m.t || '')) || {}).d;
+  const leftSem = semEnd ? left.filter(d => d <= semEnd).length : null;
+  const perUnit = u => { const all = (u.lessons || []).length, done = (u.lessons || []).filter(l => l.date < T).length; return { all, done }; };
   return `<div class="sec-h"><h2>יומן השנה</h2><p>כל משבצת היא שבוע · השבוע הנוכחי במסגרת אדומה</p></div>
-  <div class="keys">${rows.map(u => `<a ${u.n ? `href="#p-${esc(u.id)}"` : ''} class="key"><i style="background:${esc(u.color)}"></i>${esc(u.name)}</a>`).join('')}<span class="key"><i class="offk"></i>חופש</span></div>
+  <div class="stats">
+    ${left[0] ? `<div class="stat"><b>${fmt(left[0])}</b><span>השיעור הבא</span></div>` : ''}
+    ${leftSem !== null ? `<div class="stat"><b>${leftSem}</b><span>שיעורים עד סוף המחצית (${fmt(semEnd)})</span></div>` : ''}
+    <div class="stat"><b>${left.length}</b><span>שיעורים עד סוף השנה</span></div>
+    <div class="stat"><b>${dates.length - left.length}</b><span>שיעורים שכבר היו</span></div>
+  </div>
+  <div class="keys">${rows.map(u => { const p = u.n ? perUnit(u) : null; return `<a ${u.n ? `href="#p-${esc(u.id)}"` : ''} class="key"><i style="background:${esc(u.color)}"></i>${esc(u.name)}${p && p.all ? ` <small>${p.done}/${p.all}</small>` : ''}</a>`; }).join('')}<span class="key"><i class="offk"></i>חופש</span></div>
   <div class="months">${months.map((mo, i) => (i % 2 ? '' : '<div class="mrow">') + `<section class="month${mo.now ? ' cur' : ''}" style="--n:${mo.cells.length}"><h3>${mo.label}</h3><div class="weeks">${mo.cells.join('')}</div></section>` + (i % 2 || i === months.length - 1 ? '</div>' : '')).join('')}</div>`;
 }
 
