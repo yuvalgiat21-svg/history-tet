@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מרכז מטלות חקר: מלחמת העולם הראשונה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f1ea,#111319);--card:light-dark(#fff,#1a1d27);--ink:light-dark(#1b1c22,#ecebe6);--mute:light-dark(#62657a,#a2a5b4);
+ --line:light-dark(#e2ddd0,#2a2e3c);--soft:light-dark(#ece7da,#232735);--navy:#1d2852;--accent:#e0472b;--ww:#4b5d3a;--ok:#2f7a4a;--taken:light-dark(#f1ece2,#22252f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Heebo,Arial,sans-serif;font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px #0003}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--ww);display:grid;place-items:center;font:900 20px Heebo,Arial,sans-serif;flex:none}
+.brand h1{font-size:clamp(19px,2.4vw,26px)}
+.brand small{display:block;color:#a9b3dc;font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:6px;background:#ffffff14;padding:4px;border-radius:999px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;min-height:24px;color:#dfe4f8}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy)}
+.back{color:#dfe4f8;font-size:14px;font-weight:700;text-decoration:none;border:1px solid #ffffff40;border-radius:999px;padding:7px 14px;white-space:nowrap}
+main{padding:22px 0 60px}
+.hero{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--ww);border-radius:18px;padding:18px 20px;margin-bottom:18px}
+.hero h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.rule{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15.5px}
+.rule b{display:block;font-family:Heebo,sans-serif;font-size:15px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:7px 18px;border-radius:999px;font-weight:800;font-family:Heebo,sans-serif}
+.seg button[aria-pressed=true]{background:var(--ww);color:#fff}
+.count{color:var(--mute);font-size:15px}
+input[type=search],input[type=text],input[type=url],select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+.bar input[type=search]{max-width:280px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.t{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;text-align:right;font:inherit;color:inherit;transition:transform .12s,box-shadow .12s}
+.t:hover{transform:translateY(-2px);box-shadow:0 12px 26px -16px #0007}
+.t .n{font:900 15px Heebo,sans-serif;color:var(--ww)}
+.t h3{font-size:19px}
+.t p{margin:0;color:var(--mute);font-size:15px}
+.st{margin-top:auto;font-size:14px;font-weight:800;border-radius:999px;padding:4px 12px;align-self:flex-start}
+.st.free{background:light-dark(#e3f1e7,#1d3326);color:var(--ok)}
+.st.mine{background:var(--ww);color:#fff}
+.t.taken{background:var(--taken)}
+.st.taken{background:var(--soft);color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 18px;border-radius:999px;background:var(--ww);color:#fff;border:0;font:700 15px Assistant,sans-serif;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.red{background:#a8322a}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,94vw);max-height:90vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px #000a}
+dialog::backdrop{background:#0008}
+.dh{background:var(--ww);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;gap:10px;align-items:start}
+.dh h3{font-size:22px}
+.x{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:0 4px}
+.db{padding:16px 20px;display:grid;gap:12px;overflow:auto;max-height:calc(90vh - 70px)}
+.q{background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:700;font-family:Heebo,sans-serif}
+.db h4{margin:4px 0 0;font:800 16px Heebo,sans-serif;color:var(--ww)}
+.db ul{margin:0;padding-inline-start:20px}
+.names{display:grid;gap:8px}
+.msg{font-size:15px;border-radius:10px;padding:8px 12px}
+.msg.ok{background:light-dark(#e3f1e7,#1d3326)}
+.msg.err{background:light-dark(#fbe4e1,#3a1e1b)}
+.hide{display:none!important}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+th{background:var(--soft);font-family:Heebo,sans-serif}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.stars{display:flex;gap:4px;flex-direction:row-reverse;justify-content:flex-end}
+.stars input{display:none}
+.stars label{font-size:26px;cursor:pointer;color:var(--line)}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#e2a72e}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:20px}
+.tp{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+@media (max-width:560px){.dh h3{font-size:19px}.t h3{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+ <a class="brand" href="../"><span class="logo" aria-hidden="true">1914</span><span><h1>מרכז מטלות חקר: מלחמת העולם הראשונה</h1><small>היסטוריה ט1 + ט8 · רמות ים</small></span></a>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-tab="topics" aria-selected="true">נושאים ושיבוץ</button>
+  <button role="tab" data-tab="submit" aria-selected="false">הגשה</button>
+  <button role="tab" data-tab="pres" aria-selected="false">פרזנטציות ומשוב</button>
+ </nav>
+ <a class="back" href="../">חזרה לאתר</a>
+</div></header>
+
+<main class="wrap">
+ <section class="hero">
+  <h2>חוקרים את המלחמה הגדולה</h2>
+  <div>בוחרים נושא בקבוצה, חוקרים, כותבים עבודה ומציגים אותה לכיתה.</div>
+  <div class="rules" id="rules"></div>
+ </section>
+
+ <div class="bar">
+  <div class="seg" role="group" aria-label="כיתה" id="clsSeg">
+   <button data-cls="ט1" aria-pressed="false">ט1</button>
+   <button data-cls="ט8" aria-pressed="false">ט8</button>
+  </div>
+  <span class="count" id="count"></span>
+  <span id="conn" class="count"></span>
+ </div>
+
+ <!-- topics -->
+ <section id="tab-topics">
+  <div class="bar"><input type="search" id="q" placeholder="חיפוש נושא" aria-label="חיפוש נושא"></div>
+  <div class="grid" id="grid"></div>
+ </section>
+
+ <!-- submit -->
+ <section id="tab-submit" class="hide tp">
+  <div class="card">
+   <h3>הגשת העבודה</h3>
+   <p>כותבים את העבודה ב-Google Docs (או מעלים קובץ Word ל-Google Drive), משתפים "כל מי שיש לו את הקישור יכול לצפות", ומדביקים כאן את הקישור. אפשר להגיש פעם אחת. טעיתם? פנו למורה.</p>
+   <div class="names">
+    <label>הנושא שלנו<select id="subTopic"></select></label>
+    <label>קישור לעבודה<input type="url" id="subUrl" placeholder="https://docs.google.com/..." dir="ltr"></label>
+    <div><button class="btn" id="subBtn">הגשה</button></div>
+    <div id="subMsg"></div>
+   </div>
+  </div>
+  <div class="card"><h3>מצב ההגשות בכיתה</h3><div class="tblwrap" style="margin-top:10px"><table id="subTable"></table></div></div>
+ </section>
+
+ <!-- presentations -->
+ <section id="tab-pres" class="hide tp">
+  <div class="card"><h3>סדר הפרזנטציות</h3><div class="tblwrap" style="margin-top:10px"><table id="presTable"></table></div></div>
+  <div class="card">
+   <h3>משוב עמיתים</h3>
+   <p>אחרי כל פרזנטציה: בחרו את הקבוצה, דרגו ותנו משוב קצר ומכבד. המשוב אנונימי לכיתה וגלוי למורה.</p>
+   <div class="names">
+    <label>הקבוצה שהציגה<select id="fbTopic"></select></label>
+    <div class="crit" id="crit"></div>
+    <label>מה היה טוב במיוחד?<textarea id="fbGood" rows="2"></textarea></label>
+    <label>מה אפשר לשפר?<textarea id="fbBetter" rows="2"></textarea></label>
+    <div><button class="btn" id="fbBtn">שליחת משוב</button></div>
+    <div id="fbMsg"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- teacher -->
+ <section id="tab-teacher" class="hide tp"></section>
+</main>
+<footer>מרכז המטלות של מלחמת העולם הראשונה · <a href="#" id="tLink">כניסת מורה</a></footer>
+
+<dialog id="dlg"><div class="dh"><h3 id="dTitle"></h3><button class="x" aria-label="סגירה" onclick="dlg.close()">×</button></div><div class="db" id="dBody"></div></dialog>
+
+<script>
+const CFG = {
+  dates: { open: '2027-03-10', close: '2027-03-24', submit: '2027-05-12', pres: ['2027-05-26', '2027-06-02'] },
+  weights: { work: '25%', pres: '25%' },
+  classes: ['ט1', 'ט8']
+};
+const FB = { apiKey: "AIzaSyA8rBrBp_CJ5QQxoAML4WvR8_zOTwDRGC4", authDomain: "civics-hub.firebaseapp.com",
+  databaseURL: "https://civics-hub-default-rtdb.europe-west1.firebasedatabase.app", projectId: "civics-hub" };
+const ROOT = 'ht2027', TROOT = 'ht2027t';
+firebase.initializeApp(FB);
+const db = firebase.database();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const heDate = iso => { const [y, m, d] = iso.split('-'); return `${+d}.${+m}`; };
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+const regOpen = () => S.teacher || (today >= CFG.dates.open && today <= CFG.dates.close);
+const S = { topics: [], cls: localStorage.getItem('ww1cls') || '', regs: {}, subs: {}, sched: {}, teacher: localStorage.getItem('ww1tk') || '', tdata: {} };
+
+$('#rules').innerHTML = [
+  ['קבוצות של 2 עד 3', 'נושא שקבוצה בחרה נחסם לשאר הקבוצות בכיתה.'],
+  ['שיבוץ', `נפתח ב-${heDate(CFG.dates.open)} ונסגר ב-${heDate(CFG.dates.close)}.`],
+  ['הגשת העבודה', `עד ${heDate(CFG.dates.submit)}, בקישור דרך לשונית "הגשה".`],
+  ['פרזנטציה בכיתה', `5 עד 7 דקות, ב-${CFG.dates.pres.map(heDate).join(' וב-')}. כל חברי הקבוצה מציגים.`],
+  ['משקל בציון', `עבודה ${CFG.weights.work}, פרזנטציה ${CFG.weights.pres}.`]
+].map(([b, t]) => `<div class="rule"><b>${b}</b>${t}</div>`).join('');
+
+// ---------- class ----------
+function setCls(c) {
+  S.cls = c; localStorage.setItem('ww1cls', c);
+  document.querySelectorAll('#clsSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cls === c));
+  renderAll();
+}
+document.querySelectorAll('#clsSeg button').forEach(b => b.onclick = () => setCls(b.dataset.cls));
+
+// ---------- tabs ----------
+function showTab(t) {
+  ['topics', 'submit', 'pres', 'teacher'].forEach(x => $('#tab-' + x).classList.toggle('hide', x !== t));
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+// ---------- data ----------
+fetch('topics.json', { cache: 'no-cache' }).then(r => r.json()).then(t => { S.topics = t; renderAll(); });
+db.ref('.info/connected').on('value', s => { $('#conn').textContent = s.val() ? '' : 'מתחבר...'; });
+db.ref(ROOT + '/regs').on('value', s => { S.regs = s.val() || {}; renderAll(); });
+db.ref(ROOT + '/subs').on('value', s => { S.subs = s.val() || {}; renderAll(); });
+db.ref(ROOT + '/sched').on('value', s => { S.sched = s.val() || {}; renderAll(); });
+
+const reg = id => (S.regs[S.cls] || {})[id];
+const sub = id => (S.subs[S.cls] || {})[id];
+const topic = id => S.topics.find(t => t.id == id);
+
+function renderAll() {
+  if (!S.topics.length) return;
+  const needCls = !S.cls;
+  $('#count').textContent = needCls ? 'בחרו כיתה כדי לראות את מצב השיבוץ' :
+    `${Object.keys(S.regs[S.cls] || {}).length} מתוך ${S.topics.length} נושאים נבחרו בכיתה ${S.cls}`;
+  renderGrid(); renderSubmit(); renderPres(); if (S.tOpen) renderTeacher();
+}
+
+function renderGrid() {
+  const q = $('#q').value.trim();
+  $('#grid').innerHTML = S.topics.filter(t => !q || (t.title + t.question).includes(q)).map(t => {
+    const r = S.cls && reg(t.id);
+    const st = !S.cls ? '' : r ? `<span class="st taken">נבחר: ${esc(r.names.join(', '))}</span>` : `<span class="st free">פנוי</span>`;
+    return `<button class="t ${r ? 'taken' : ''}" data-id="${t.id}"><span class="n">נושא ${t.id}</span><h3>${esc(t.title)}</h3><p>${esc(t.question)}</p>${st}</button>`;
+  }).join('');
+  document.querySelectorAll('.t').forEach(b => b.onclick = () => openTopic(b.dataset.id));
+}
+$('#q').oninput = renderGrid;
+
+function openTopic(id) {
+  const t = topic(id), r = S.cls && reg(id);
+  $('#dTitle').textContent = `נושא ${t.id}: ${t.title}`;
+  let html = `<div class="q">${esc(t.question)}</div>
+   <h4>שאלות מנחות</h4><ul>${t.guide.map(g => `<li>${esc(g)}</li>`).join('')}</ul>`;
+  if (t.source) html += `<h4>מקור ראשוני לניתוח</h4><div><a href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.source.title)}</a><br>${esc(t.source.desc)}</div>`;
+  if (t.links?.length) html += `<h4>לקריאה ולחקירה</h4><ul>${t.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></li>`).join('')}</ul>`;
+  if (t.present) html += `<h4>רעיון לפרזנטציה</h4><div>${esc(t.present)}</div>`;
+  html += `<h4>שיבוץ</h4>`;
+  if (!S.cls) html += `<div class="msg err">בחרו קודם כיתה (ט1 או ט8) בראש העמוד.</div>`;
+  else if (r) html += `<div class="msg">הנושא נבחר בכיתה ${S.cls} על ידי: <b>${esc(r.names.join(', '))}</b></div>`;
+  else if (!regOpen()) html += `<div class="msg">השיבוץ פתוח בין ${heDate(CFG.dates.open)} ל-${heDate(CFG.dates.close)}.</div>`;
+  else html += `<div class="names">
+      <input type="text" id="n1" placeholder="שם מלא של חבר/ת קבוצה 1" autocomplete="off">
+      <input type="text" id="n2" placeholder="שם מלא של חבר/ת קבוצה 2" autocomplete="off">
+      <input type="text" id="n3" placeholder="שם מלא של חבר/ת קבוצה 3 (לא חובה)" autocomplete="off">
+      <div><button class="btn" id="takeBtn">אנחנו בוחרים בנושא הזה (כיתה ${S.cls})</button></div>
+      <div class="count">אחרי השיבוץ אי אפשר לשנות לבד. טעות? פנו למורה.</div>
+      <div id="takeMsg"></div></div>`;
+  $('#dBody').innerHTML = html;
+  $('#dlg').showModal();
+  const btn = $('#takeBtn');
+  if (btn) btn.onclick = () => take(id);
+}
+
+function takenNames() {
+  return Object.values(S.regs[S.cls] || {}).flatMap(r => r.names.map(n => n.replace(/\s+/g, ' ').trim()));
+}
+
+async function take(id) {
+  const names = ['#n1', '#n2', '#n3'].map(s => $(s).value.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const m = $('#takeMsg');
+  if (names.length < 2) { m.className = 'msg err'; m.textContent = 'צריך לפחות שני שמות.'; return; }
+  if (names.some(n => n.split(' ').length < 2)) { m.className = 'msg err'; m.textContent = 'כתבו שם פרטי ושם משפחה לכל אחד.'; return; }
+  const dup = names.find(n => takenNames().includes(n));
+  if (dup) { m.className = 'msg err'; m.textContent = `${dup} כבר רשום/ה בקבוצה אחרת.`; return; }
+  $('#takeBtn').disabled = true;
+  try {
+    const res = await db.ref(`${ROOT}/regs/${S.cls}/${id}`).transaction(cur => cur ? undefined : { names, ts: Date.now() });
+    if (!res.committed) { m.className = 'msg err'; m.textContent = 'אופס, קבוצה אחרת בחרה בנושא הזה רגע לפניכם. בחרו נושא אחר.'; return; }
+    m.className = 'msg ok'; m.textContent = 'נרשמתם! בהצלחה במחקר.';
+  } catch (e) { m.className = 'msg err'; m.textContent = 'השמירה נכשלה (' + e.message + '). נסו שוב או פנו למורה.'; $('#takeBtn').disabled = false; }
+}
+
+// ---------- submit ----------
+function renderSubmit() {
+  const mine = S.cls ? Object.entries(S.regs[S.cls] || {}) : [];
+  $('#subTopic').innerHTML = !S.cls ? '<option>בחרו כיתה בראש העמוד</option>' :
+    '<option value="">בחרו את הנושא שלכם</option>' + mine.sort((a, b) => a[0] - b[0]).map(([id, r]) =>
+      `<option value="${id}" ${sub(id) ? 'disabled' : ''}>${id}. ${esc(topic(id)?.title)} (${esc(r.names.join(', '))})${sub(id) ? ' · הוגש' : ''}</option>`).join('');
+  $('#subTable').innerHTML = '<tr><th>נושא</th><th>קבוצה</th><th>הוגש</th></tr>' + mine.map(([id, r]) => {
+    const s = sub(id);
+    return `<tr><td>${id}. ${esc(topic(id)?.title)}</td><td>${esc(r.names.join(', '))}</td><td>${s ? 'כן, ' + new Date(s.ts).toLocaleDateString('he-IL') : 'עדיין לא'}</td></tr>`;
+  }).join('');
+}
+$('#subBtn').onclick = async () => {
+  const id = $('#subTopic').value, url = $('#subUrl').value.trim(), m = $('#subMsg');
+  if (!id) { m.className = 'msg err'; m.textContent = 'בחרו נושא.'; return; }
+  if (!/^https:\/\/(docs|drive)\.google\.com\//.test(url)) { m.className = 'msg err'; m.textContent = 'הדביקו קישור של Google Docs או Google Drive.'; return; }
+  try {
+    const res = await db.ref(`${ROOT}/subs/${S.cls}/${id}`).transaction(cur => cur ? undefined : { url, ts: Date.now() });
+    m.className = res.committed ? 'msg ok' : 'msg err';
+    m.textContent = res.committed ? 'העבודה הוגשה. ודאו שהקישור משותף לצפייה.' : 'לנושא הזה כבר יש הגשה. פנו למורה.';
+  } catch (e) { m.className = 'msg err'; m.textContent = 'ההגשה נכשלה: ' + e.message; }
+};
+
+// ---------- presentations ----------
+const CRIT = ['תוכן היסטורי מדויק ומעניין', 'הצגה ברורה וקשר עם הקהל', 'שקפים ותמונות שעוזרים להבין'];
+$('#crit').innerHTML = CRIT.map((c, i) => `<span>${c}</span><span class="stars">${[5, 4, 3, 2, 1].map(v =>
+  `<input type="radio" name="c${i}" id="c${i}v${v}" value="${v}"><label for="c${i}v${v}" title="${v}">★</label>`).join('')}</span>`).join('');
+function renderPres() {
+  const sch = (S.sched[S.cls] || []).filter(Boolean);
+  $('#presTable').innerHTML = !S.cls ? '<tr><td>בחרו כיתה בראש העמוד.</td></tr>' : sch.length ?
+    '<tr><th>#</th><th>תאריך</th><th>נושא</th><th>קבוצה</th></tr>' + sch.map((x, i) => {
+      const r = reg(x.id); return `<tr><td>${i + 1}</td><td>${heDate(x.date)}</td><td>${esc(topic(x.id)?.title)}</td><td>${esc(r?.names.join(', ') || '')}</td></tr>`;
+    }).join('') : '<tr><td>הסדר יפורסם כאן לקראת הפרזנטציות.</td></tr>';
+  const regs = S.cls ? Object.entries(S.regs[S.cls] || {}) : [];
+  $('#fbTopic').innerHTML = '<option value="">בחרו קבוצה</option>' + regs.map(([id, r]) => `<option value="${id}">${id}. ${esc(topic(id)?.title)}</option>`).join('');
+}
+$('#fbBtn').onclick = async () => {
+  const id = $('#fbTopic').value, m = $('#fbMsg');
+  const sc = CRIT.map((_, i) => +(document.querySelector(`input[name=c${i}]:checked`)?.value || 0));
+  if (!id || sc.includes(0)) { m.className = 'msg err'; m.textContent = 'בחרו קבוצה ודרגו את שלושת הקריטריונים.'; return; }
+  const key = 'ww1fb-' + S.cls + '-' + id;
+  if (localStorage.getItem(key)) { m.className = 'msg err'; m.textContent = 'כבר שלחתם משוב לקבוצה הזו.'; return; }
+  try {
+    await db.ref(`${ROOT}/fb/${S.cls}/${id}`).push({ sc, good: $('#fbGood').value.slice(0, 400), better: $('#fbBetter').value.slice(0, 400), ts: Date.now() });
+    localStorage.setItem(key, 1);
+    m.className = 'msg ok'; m.textContent = 'תודה! המשוב נשלח.';
+    $('#fbGood').value = $('#fbBetter').value = ''; document.querySelectorAll('#crit input').forEach(i => i.checked = false);
+  } catch (e) { m.className = 'msg err'; m.textContent = 'השליחה נכשלה: ' + e.message; }
+};
+
+// ---------- teacher ----------
+$('#tLink').onclick = async e => {
+  e.preventDefault();
+  if (!S.teacher) { const k = prompt('מפתח מורה:'); if (!k) return; S.teacher = k.trim(); }
+  try {
+    const s = await db.ref(`${TROOT}/${S.teacher}`).once('value');
+    S.tdata = s.val() || {}; localStorage.setItem('ww1tk', S.teacher);
+    db.ref(`${TROOT}/${S.teacher}`).on('value', x => { S.tdata = x.val() || {}; if (S.tOpen) renderTeacher(); });
+    db.ref(`${ROOT}/fb`).on('value', x => { S.fb = x.val() || {}; if (S.tOpen) renderTeacher(); });
+    S.tOpen = true;
+    if (!document.querySelector('.tabs [data-tab=teacher]')) {
+      const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.dataset.tab = 'teacher'; b.textContent = 'מורה';
+      b.onclick = () => showTab('teacher'); $('.tabs').append(b);
+    }
+    renderTeacher(); showTab('teacher');
+  } catch (err) { localStorage.removeItem('ww1tk'); S.teacher = ''; alert('מפתח שגוי'); }
+};
+
+// Writes to student-facing nodes need a one-time unlock that only the teacher key can set (see rules).
+async function tWrite(path, val) {
+  await db.ref(`${TROOT}/${S.teacher}/unlock`).set(path);
+  try { await db.ref(`${ROOT}/${path}`).set(val); } finally { await db.ref(`${TROOT}/${S.teacher}/unlock`).remove(); }
+}
+
+function renderTeacher() {
+  if (!S.cls) { $('#tab-teacher').innerHTML = '<div class="card">בחרו כיתה בראש העמוד.</div>'; return; }
+  const regs = Object.entries(S.regs[S.cls] || {}).sort((a, b) => a[0] - b[0]);
+  const g = (S.tdata.grades || {})[S.cls] || {};
+  const fb = (S.fb || {})[S.cls] || {};
+  const avg = id => { const l = Object.values(fb[id] || {}); if (!l.length) return ''; const a = l.flatMap(x => x.sc); return (a.reduce((s, v) => s + v, 0) / a.length).toFixed(1) + ` (${l.length})`; };
+  const free = S.topics.filter(t => !reg(t.id));
+  $('#tab-teacher').innerHTML = `
+  <div class="card"><h3>קבוצות, הגשות וציונים · כיתה ${S.cls}</h3>
+   <div class="tblwrap" style="margin-top:10px"><table>
+    <tr><th>נושא</th><th>קבוצה</th><th>הגשה</th><th>ציון עבודה</th><th>ציון פרזנטציה</th><th>משוב עמיתים</th><th></th></tr>
+    ${regs.map(([id, r]) => { const s = sub(id); return `<tr>
+      <td>${id}. ${esc(topic(id)?.title)}</td><td>${esc(r.names.join(', '))}</td>
+      <td>${s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">פתיחה</a>` : '—'}</td>
+      <td><input type="text" inputmode="numeric" size="3" data-g="${id}" data-k="work" value="${esc(g[id]?.work ?? '')}"></td>
+      <td><input type="text" inputmode="numeric" size="3" data-g="${id}" data-k="pres" value="${esc(g[id]?.pres ?? '')}"></td>
+      <td>${avg(id)} ${Object.keys(fb[id] || {}).length ? `<button class="btn alt" data-fbv="${id}">קריאה</button>` : ''}</td>
+      <td><button class="btn alt" data-unsub="${id}" ${s ? '' : 'disabled'}>ביטול הגשה</button> <button class="btn red" data-del="${id}">ביטול שיבוץ</button></td></tr>`; }).join('')}
+   </table></div>
+   <div class="bar" style="margin-top:12px"><button class="btn" id="csvBtn">ייצוא לאקסל (CSV)</button></div>
+  </div>
+  <div class="card"><h3>שיבוץ ידני</h3><div class="names">
+   <select id="mTopic">${free.map(t => `<option value="${t.id}">${t.id}. ${esc(t.title)}</option>`).join('')}</select>
+   <input type="text" id="mNames" placeholder="שמות מופרדים בפסיק">
+   <div><button class="btn" id="mBtn">שיבוץ</button></div></div></div>
+  <div class="card"><h3>סדר פרזנטציות</h3><p class="count">שורה לכל קבוצה: מספר נושא, רווח, תאריך (${CFG.dates.pres.join(' או ')}). הסדר בשורות הוא סדר ההצגה.</p>
+   <textarea id="schTxt" rows="6" dir="ltr">${((S.sched[S.cls] || []).filter(Boolean)).map(x => x.id + ' ' + x.date).join('\n')}</textarea>
+   <div><button class="btn" id="schBtn">פרסום הסדר</button></div></div>`;
+  document.querySelectorAll('[data-g]').forEach(i => i.onchange = () =>
+    db.ref(`${TROOT}/${S.teacher}/grades/${S.cls}/${i.dataset.g}/${i.dataset.k}`).set(i.value.trim() || null));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('לבטל את השיבוץ של הקבוצה? הנושא יחזור להיות פנוי.')) return;
+    await tWrite(`regs/${S.cls}/${b.dataset.del}`, null);
+  });
+  document.querySelectorAll('[data-unsub]').forEach(b => b.onclick = async () => {
+    if (!confirm('לבטל את ההגשה? הקבוצה תוכל להגיש שוב.')) return;
+    await tWrite(`subs/${S.cls}/${b.dataset.unsub}`, null);
+  });
+  document.querySelectorAll('[data-fbv]').forEach(b => b.onclick = () => {
+    const l = Object.values(fb[b.dataset.fbv] || {});
+    $('#dTitle').textContent = 'משוב עמיתים: ' + topic(b.dataset.fbv).title;
+    $('#dBody').innerHTML = l.map(x => `<div class="card">${x.sc.join(' / ')}<br><b>טוב:</b> ${esc(x.good)}<br><b>לשפר:</b> ${esc(x.better)}</div>`).join('');
+    $('#dlg').showModal();
+  });
+  $('#mBtn').onclick = async () => {
+    const names = $('#mNames').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!names.length) return alert('הכניסו שמות');
+    await tWrite(`regs/${S.cls}/${$('#mTopic').value}`, { names, ts: Date.now() });
+  };
+  $('#schBtn').onclick = async () => {
+    const list = $('#schTxt').value.split('\n').map(l => l.trim().split(/\s+/)).filter(a => a[0]).map(([id, date]) => ({ id: +id, date: date || CFG.dates.pres[0] }));
+    await tWrite(`sched/${S.cls}`, list);
+  };
+  $('#csvBtn').onclick = () => {
+    const rows = [['כיתה', 'נושא', 'שם הנושא', 'תלמידים', 'קישור הגשה', 'ציון עבודה', 'ציון פרזנטציה', 'ממוצע משוב עמיתים']];
+    regs.forEach(([id, r]) => rows.push([S.cls, id, topic(id)?.title, r.names.join(' + '), sub(id)?.url || '', g[id]?.work ?? '', g[id]?.pres ?? '', avg(id)]));
+    const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `מטלות-חקר-${S.cls}.csv`; a.click();
+  };
+}
+
+if (S.cls) setCls(S.cls);
+</script>
+</body>
+</html>
