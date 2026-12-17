@@ -1,0 +1,27 @@
+/* Shared colourful look for the study pages (loaded after each page's own styles) */
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap');
+:root{--g1:#4f2bd8;--g2:#a42bc9;--g3:#ff5b4a;--bg:light-dark(#f6f3ff,#100e1c);--card:light-dark(#fff,#1b1830);--line:light-dark(#e6e0f7,#2c2846);--soft:light-dark(#f0ebff,#25213d)}
+body{background:var(--bg) radial-gradient(60vw 40vw at 100% -10%,light-dark(#ffd9e8,#2b1430) 0,transparent 70%) no-repeat,var(--bg) radial-gradient(50vw 40vw at -10% 30%,light-dark(#dcf3ff,#0f2233) 0,transparent 70%) no-repeat;background-attachment:fixed}
+h1,h2,h3,h4,.top b{font-family:Rubik,Heebo,Arial,sans-serif}
+.top{background:linear-gradient(110deg,var(--g1),var(--g2) 60%,var(--g3));box-shadow:0 6px 24px -10px #4f2bd8aa}
+.top .sub,.sub{background:#ffffff26}
+.top .sub a,.sub a{color:#fff}
+.top .sub a[aria-current=page],.sub a[aria-current=page]{background:#fff;color:var(--g1);box-shadow:0 3px 10px #0002}
+.home,.top>.wrap>a:not(.sub a){color:#fff;border-color:#ffffff66}
+.hero{position:relative;overflow:hidden;border:0;border-radius:24px;padding:26px 24px 24px;padding-inline-end:96px;color:#fff;
+ background:linear-gradient(130deg,var(--h1,#4f2bd8),var(--h2,#ff5b4a));box-shadow:0 18px 40px -22px var(--h1,#4f2bd8)}
+.hero::after{content:var(--emo,'📚');position:absolute;inset-inline-end:18px;top:50%;translate:0 -50%;font-size:64px;line-height:1;filter:drop-shadow(0 6px 10px #0003);rotate:-8deg}
+.hero::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:#ffffff1c;inset-inline-end:-60px;top:-90px}
+.hero h1{font-weight:900;font-size:clamp(28px,5vw,40px);color:#fff}
+.hero p{color:#ffffffe0!important;position:relative}
+body[data-pg=read]{--h1:#2563eb;--h2:#06b6d4;--emo:'📖'}
+body[data-pg=con]{--h1:#7c3aed;--h2:#ec4899;--emo:'🧠'}
+body[data-pg=fig]{--h1:#ea580c;--h2:#facc15;--emo:'🎭'}
+body[data-pg=skl]{--h1:#059669;--h2:#22d3ee;--emo:'🛠️'}
+body[data-pg=grd]{--h1:#16a34a;--h2:#84cc16;--emo:'📊'}
+body[data-pg=quiz]{--h1:#db2777;--h2:#f97316;--emo:'📝'}
+.term,.scard,.unit,.read,.skill,.fig,.card{border-radius:18px;box-shadow:0 8px 22px -18px #4f2bd866}
+.chips button,.chips a{border-radius:999px;font-family:Rubik,Heebo,sans-serif;font-weight:700}
+.btn{font-family:Rubik,Heebo,sans-serif;background:linear-gradient(120deg,var(--g1),var(--g2))}
+@media(max-width:600px){.hero{padding:20px 18px;padding-inline-end:78px;border-radius:20px}.hero::after{font-size:46px;inset-inline-end:12px}}
+@media(prefers-reduced-motion:no-preference){.scard,.unit,.term{transition:transform .15s}.scard:hover,a.unit:hover{transform:translateY(-3px) rotate(-.4deg)}}

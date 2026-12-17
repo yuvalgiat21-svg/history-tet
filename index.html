@@ -5,103 +5,152 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>היסטוריה ט' · מורה: יובל גיאת</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@500;700;800;900&family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
- --bg:light-dark(#f4f1ea,#111319);--card:light-dark(#fff,#1a1d27);--ink:light-dark(#1b1c22,#ecebe6);--mute:light-dark(#62657a,#a2a5b4);
- --line:light-dark(#e2ddd0,#2a2e3c);--soft:light-dark(#ece7da,#232735);--navy:#1d2852;--accent:#e0472b;
- --hol:light-dark(#d9e6f7,#20314d);--holInk:light-dark(#2b4f86,#a9c6f2);--lw:170px}
+ --bg:light-dark(#f6f3ff,#100e1c);--card:light-dark(#fff,#1b1830);--ink:light-dark(#1d1b2e,#efedf7);--mute:light-dark(#5f5b78,#a9a5c0);
+ --line:light-dark(#e6e0f7,#2c2846);--soft:light-dark(#f0ebff,#25213d);--navy:#4f2bd8;--accent:#ff4d6d;--g1:#4f2bd8;--g2:#a42bc9;--g3:#ff5b4a;
+ --hol:light-dark(#d9ecff,#1d2f4d);--holInk:light-dark(#1f5fa8,#a9c6f2);--lw:170px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Heebo,Arial,sans-serif;font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
+body{margin:0;color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip;
+ background:radial-gradient(60vw 40vw at 100% -5%,light-dark(#ffd9e8,#2b1430) 0,transparent 70%) no-repeat fixed,radial-gradient(55vw 45vw at -10% 45%,light-dark(#d6f1ff,#0f2233) 0,transparent 70%) no-repeat fixed,var(--bg)}
+h1,h2,h3{font-family:Rubik,Heebo,Arial,sans-serif;font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
 a{color:inherit}
 .wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* header */
-.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px #0003}
+.top{background:linear-gradient(110deg,var(--g1),var(--g2) 60%,var(--g3));color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 8px 26px -12px #4f2bd8cc}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font:900 22px Heebo,Arial,sans-serif;flex:none}
-.brand h1{font-size:clamp(21px,2.6vw,28px)}
-.brand h1 span{font-family:Heebo,sans-serif;font-weight:500;font-size:.72em;color:#cfd6f3}
-.brand small{display:block;color:#a9b3dc;font-size:13px;margin-top:2px}
-.tabs{display:flex;gap:6px;background:#ffffff14;padding:4px;border-radius:999px}
-.tabs a{text-decoration:none;font-weight:700;font-size:15px;padding:8px 18px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;color:#dfe4f8}
-.tabs a[aria-current=page]{background:#fff;color:var(--navy)}
+.logo{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:26px;flex:none;rotate:-6deg;box-shadow:0 6px 14px #0003}
+.brand h1{font-size:clamp(21px,2.6vw,28px);font-weight:900}
+.brand h1 span{font-weight:500;font-size:.68em;color:#ffffffcc}
+.brand small{display:block;color:#ffffffbb;font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:6px;background:#ffffff26;padding:4px;border-radius:999px}
+.tabs a{text-decoration:none;font:700 15px Rubik,Heebo,sans-serif;padding:8px 18px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;color:#fff}
+.tabs a[aria-current=page]{background:#fff;color:var(--g1);box-shadow:0 3px 10px #0002}
 .hright{display:flex;align-items:center;gap:10px}
-.tlogin{color:#dfe4f8;text-decoration:none;font-size:14px;font-weight:700;border:1px solid #ffffff40;border-radius:999px;padding:7px 14px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.tlogin{color:#fff;text-decoration:none;font-size:14px;font-weight:700;border:1px solid #ffffff66;border-radius:999px;padding:7px 14px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
 .tlogin:hover{background:#ffffff1a}
 .pv{background:var(--accent);color:#fff;text-align:center;padding:6px 16px;font-weight:700;font-size:14px}
 
-main{padding:24px 0 48px}
+main{padding:22px 0 48px}
 main:focus{outline:none}
-.sec-h{display:flex;justify-content:space-between;align-items:end;gap:8px 16px;flex-wrap:wrap;margin:0 0 14px}
-.sec-h h2{font-size:clamp(26px,3vw,34px)}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:8px 16px;flex-wrap:wrap;margin:34px 0 14px}
+.sec-h h2{font-size:clamp(26px,3.2vw,36px);font-weight:900}
+.sec-h h2 em{font-style:normal;background:linear-gradient(100deg,var(--g1),var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sec-h p{margin:0;color:var(--mute);font-size:15px}
 
-/* home: status row */
-.today{color:var(--mute);font-weight:500;margin-bottom:12px}
-.today b{color:var(--ink)}
-.status{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:30px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.nextcard{border-top:5px solid var(--c,var(--accent))}
-.k{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.02em}
-.nextcard h3{font-size:24px;margin:4px 0 2px}
-.nextcard .u{color:var(--mute);font-size:15px}
+/* home hero */
+.hero{position:relative;border-radius:28px;overflow:hidden;color:#fff;background:var(--c) center/cover;min-height:330px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:end;padding:28px;box-shadow:0 26px 50px -28px var(--c)}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 95%,#000) 0%,color-mix(in srgb,var(--c) 75%,transparent) 55%,#0000 100%),linear-gradient(to top,#0008,#0000 60%)}
+.hero>*{position:relative}
+.hi{font:700 15px Rubik,Heebo,sans-serif;background:#ffffff2e;backdrop-filter:blur(6px);display:inline-block;padding:5px 14px;border-radius:999px;margin-bottom:12px}
+.hero h2{font-size:clamp(34px,5.4vw,62px);font-weight:900;line-height:1.05;text-shadow:0 4px 18px #0005}
+.hero h2 small{display:block;font-size:.42em;font-weight:700;opacity:.9;margin-bottom:4px}
+.hero .emo{display:inline-block;rotate:-10deg;margin-inline-start:6px;filter:drop-shadow(0 6px 10px #0004)}
+.hero p.tg{margin:10px 0 0;font-size:18px;font-weight:600;opacity:.95;max-width:44ch}
+.glass{background:light-dark(#ffffffee,#1b1830ee);color:var(--ink);border-radius:22px;padding:18px 20px;box-shadow:0 20px 40px -20px #0008}
+.k{font:800 13.5px Rubik,Heebo,sans-serif;color:var(--accent);letter-spacing:.01em}
+.glass h3{font-size:24px;margin:4px 0 2px}
+.glass .u{color:var(--mute);font-size:15px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:7px 16px;border-radius:999px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
-.btn.alt{background:var(--soft);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:999px;background:linear-gradient(120deg,var(--g1),var(--g2));color:#fff;text-decoration:none;font:700 15px Rubik,Heebo,sans-serif;box-shadow:0 8px 18px -10px var(--g1);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:var(--soft);color:var(--ink);box-shadow:none}
+
+/* stickers: countdowns */
+.stickers{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.stk{display:flex;align-items:center;gap:10px;border-radius:18px;padding:10px 16px;font-weight:700;color:#fff;box-shadow:0 10px 22px -14px #0009}
+.stk i{font-style:normal;font-size:26px}
+.stk b{display:block;font:800 18px Rubik,Heebo,sans-serif}
+.stk span{font-size:13.5px;opacity:.92;font-weight:600}
+.stk.quiz{background:linear-gradient(120deg,#ff4d6d,#ff8a3d)}
+.stk.task{background:linear-gradient(120deg,#4f2bd8,#00a6ff)}
+.stk.hol{background:linear-gradient(120deg,#0ea5a3,#34d399)}
+.stk.due,.stk.event{background:linear-gradient(120deg,#a42bc9,#ec4899)}
+.notice{margin-top:14px;background:light-dark(#fff3b8,#3a3214);border-radius:16px;padding:12px 16px;font-size:16px;rotate:-.4deg;box-shadow:0 10px 20px -16px #b88a00;border-inline-start:6px solid #ffb703}
+.notice b{color:light-dark(#8a5a00,#f3c66b)}
+
+/* quick links */
+.quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.ql{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:#fff;border-radius:22px;padding:16px 16px 14px;min-height:122px;background:linear-gradient(140deg,var(--a),var(--b));box-shadow:0 14px 26px -18px var(--a);transition:transform .15s}
+.ql:hover{transform:translateY(-4px) rotate(-1deg)}
+.ql i{font-style:normal;font-size:38px;line-height:1;margin-bottom:auto;filter:drop-shadow(0 4px 6px #0003)}
+.ql b{font:800 19px Rubik,Heebo,sans-serif}
+.ql span{font-size:13px;opacity:.9;font-weight:600;line-height:1.3}
+.ql::after{content:'';position:absolute;width:110px;height:110px;border-radius:50%;background:#ffffff22;inset-inline-start:-30px;top:-40px}
+
+/* journey road */
+.road{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(92px,1fr));gap:0;padding:8px 4px 4px;overflow-x:auto;scrollbar-width:thin}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;gap:6px;padding:0 4px}
+.st::before{content:'';position:absolute;top:31px;inset-inline-start:50%;width:100%;height:6px;background:var(--line);border-radius:3px;z-index:0}
+.st:last-child::before{display:none}
+.st.done::before,.st.cur::before{background:linear-gradient(90deg,var(--c),var(--c))}
+.st.cur::before{background:linear-gradient(to left,var(--line) 50%,var(--c) 50%)}
+.bub{position:relative;z-index:1;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:var(--card);border:4px solid var(--c);box-shadow:0 8px 18px -10px var(--c)}
+.st.done .bub,.st.cur .bub{background:var(--c)}
+.st.cur .bub{width:78px;height:78px;margin-top:-5px;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent),0 10px 22px -8px var(--c);animation:pulse 2.2s infinite}
+.st.next .bub{filter:grayscale(.5);opacity:.75}
+.st b{font:700 14px/1.25 Rubik,Heebo,sans-serif}
+.st small{font-size:12px;color:var(--mute);font-weight:700}
+.here{position:absolute;top:-6px;z-index:2;background:var(--accent);color:#fff;font:800 11.5px Rubik,sans-serif;padding:2px 8px;border-radius:999px;white-space:nowrap;translate:0 -50%}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--c) 0%,transparent),0 10px 22px -8px var(--c)}}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.tile{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:24px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s;box-shadow:0 14px 30px -22px var(--c)}
+a.tile:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:0 22px 40px -20px var(--c)}
+.art{aspect-ratio:16/10;background:var(--c) center/cover;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:12px 14px}
+.art::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--c) 92%,#000) 0%,transparent 75%)}
+.num{position:relative;font:900 44px/1 Rubik,Heebo,sans-serif;color:#fff;text-shadow:0 3px 10px #0006}
+.temo{position:absolute;top:10px;inset-inline-start:12px;font-size:34px;filter:drop-shadow(0 4px 8px #0006);rotate:-8deg}
+.chip{position:relative;font:800 12.5px Rubik,Heebo,sans-serif;border-radius:999px;padding:5px 11px;white-space:nowrap;background:#fff;color:#1d1b2e}
+.chip.cur{background:var(--accent);color:#fff;animation:wig 3s infinite}
+.chip.done{background:#d9fbe5;color:#11753b}
+@keyframes wig{0%,90%,100%{rotate:0}93%{rotate:-4deg}96%{rotate:4deg}}
+.tb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1;border-top:5px solid var(--c)}
+.tb h3{font-size:22px}
+.tb p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.45}
+.tb .dates{margin-top:auto;padding-top:8px;font-size:13.5px;font-weight:800;color:var(--c)}
+.tile.s-cur{box-shadow:0 0 0 3px var(--accent),0 20px 40px -20px var(--accent)}
+.tile.lock .art{filter:grayscale(.7) brightness(.9)}
+.tile.lock .tb h3,.tile.lock .tb p{opacity:.65}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:0 12px 26px -22px #4f2bd866}
 .ahead{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .ahead li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;font-size:15px}
 .ahead .when{font-weight:800;font-size:14px;color:var(--mute);min-width:48px}
-.notice{grid-column:1/-1;background:light-dark(#fff4dd,#3a2f17);border:1px solid light-dark(#f0d9a6,#5b4a22);border-radius:12px;padding:10px 14px;font-size:15px}
-.notice b{color:light-dark(#8a5a00,#f3c66b)}
-
-/* tiles */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
-.tile{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
-a.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px #0006}
-.art{aspect-ratio:16/9;background:var(--c) center/cover;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:10px 12px}
-.art::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--c) 85%,#000) 0%,transparent 70%)}
-.num{position:relative;font:900 34px/1 Heebo,Arial,sans-serif;color:#fff;text-shadow:0 2px 8px #0005}
-.chip{position:relative;font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;background:#fff;color:#1b1c22}
-.chip.cur{background:var(--accent);color:#fff}
-.chip.done{background:#e3f2e7;color:#1f6b3a}
-.tb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
-.tb h3{font-size:21px}
-.tb p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.45}
-.tb .dates{margin-top:auto;padding-top:6px;font-size:13.5px;font-weight:700;color:var(--mute)}
-.tile.s-cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.tile.lock .art:not([style*=url]){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,var(--card)) 0 14px,color-mix(in srgb,var(--c) 45%,var(--card)) 14px 28px)}
-.tile.lock .tb h3,.tile.lock .tb p{opacity:.7}
-.tile.lock .art[style*=url]{filter:grayscale(.55) brightness(.92)}
 
 /* chapter page */
 .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;color:var(--mute);margin-bottom:12px;min-height:40px}
-.chead{border-radius:20px;overflow:hidden;background:var(--c) center/cover;color:#fff;position:relative;min-height:190px;display:flex;align-items:flex-end}
-.chead::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--c) 92%,#000),color-mix(in srgb,var(--c) 30%,transparent))}
-.chead>div{position:relative;padding:22px}
-.chead .n{font-weight:800;font-size:14px;opacity:.85}
-.chead h2{font-size:clamp(28px,4vw,42px);margin:2px 0 6px}
-.chead p{margin:0;opacity:.92}
+.chead{border-radius:28px;overflow:hidden;background:var(--c) center/cover;color:#fff;position:relative;min-height:240px;display:flex;align-items:flex-end;box-shadow:0 26px 50px -28px var(--c)}
+.chead::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--c) 95%,#000),color-mix(in srgb,var(--c) 25%,transparent))}
+.chead>div{position:relative;padding:26px}
+.chead .n{font:800 14px Rubik,sans-serif;background:#ffffff2e;display:inline-block;padding:3px 12px;border-radius:999px}
+.chead h2{font-size:clamp(32px,5vw,54px);font-weight:900;margin:8px 0 6px;text-shadow:0 4px 16px #0005}
+.chead p{margin:0;opacity:.95;font-size:18px}
+.chead .cemo{position:absolute;top:18px;inset-inline-end:22px;font-size:64px;rotate:-10deg;filter:drop-shadow(0 6px 12px #0005)}
 .cbody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
-.big{background:var(--soft);border-radius:14px;padding:14px 16px;font-weight:500;margin-bottom:14px}
-.big small{display:block;font-weight:800;color:var(--accent);font-size:13px}
-.les{list-style:none;margin:0;padding:0}
-.les li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.big{position:relative;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 16%,var(--card)),color-mix(in srgb,var(--c) 6%,var(--card)));border-radius:20px;padding:16px 18px 16px 18px;padding-inline-start:64px;font-weight:600;font-size:18px;margin-bottom:16px}
+.big::before{content:'💡';position:absolute;inset-inline-start:16px;top:14px;font-size:32px}
+.big small{display:block;font:800 13px Rubik,sans-serif;color:var(--c)}
+.les{list-style:none;margin:0;padding:0;counter-reset:l}
+.les li{position:relative;display:grid;grid-template-columns:46px 84px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px dashed var(--line);counter-increment:l}
+.les li::before{content:counter(l);width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 17px Rubik,sans-serif;box-shadow:0 6px 12px -6px var(--c)}
 .les li:first-child{border-top:0;padding-top:4px}
-.les .d{font-weight:800;font-size:15px;color:var(--mute)}
-.les .d small{display:block;font-weight:500;font-size:12.5px}
-.les .t{font-weight:700}
+.les .d{font:800 15px Rubik,sans-serif;color:var(--c)}
+.les .d small{display:block;font:500 12.5px Assistant,sans-serif;color:var(--mute)}
+.les .t{font-weight:700;font-size:17px}
 .les .it{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.les .it a{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 13px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.les .it a:hover{border-color:var(--c)}
+.les .it a{font-size:14px;font-weight:700;background:color-mix(in srgb,var(--c) 12%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));border-radius:999px;padding:6px 14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.les .it a:hover{background:var(--c);color:#fff}
 .les .it a.edit{background:#fff4dd;border-color:#f0d9a6;color:#8a5a00}
 .les li.lk{opacity:.55}
-.les li.lk .t::after{content:' · 🔒 ייפתח בתאריך השיעור';font-weight:400;font-size:13.5px}
-.side h4{margin:0 0 6px;font-size:15px}
+.les li.lk::before{content:'🔒';background:var(--soft)}
+.les li.lk .t::after{content:' · ייפתח בתאריך השיעור';font-weight:400;font-size:13.5px}
+.side h4{margin:0 0 6px;font:800 16px Rubik,sans-serif}
 .side ul{margin:0;padding-inline-start:18px}
 .side .ahead{padding:0}
 .side .box+.box{margin-top:12px}
@@ -168,32 +217,44 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
 .err{text-align:center;color:var(--mute);padding:40px 16px}
 
 .up-narrow{display:none;margin-top:18px}
-@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.status,.cbody{grid-template-columns:1fr}.status{margin-bottom:22px}.up-wide{display:none}.up-narrow{display:block}}
+@media(max-width:1100px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cbody,.hero{grid-template-columns:1fr}.hero{min-height:0;padding:22px}}
 @media(max-width:600px){
  .top-in{padding-top:10px;padding-bottom:10px}
+ .logo{width:40px;height:40px;font-size:22px}
  .hright{width:100%}.tabs{flex:1}.tabs a{flex:1;justify-content:center;padding:6px 4px;font-size:13px;text-align:center;line-height:1.2;min-height:38px}.tabs{gap:2px}.tlogin{font-size:13px;padding:6px 10px}
  .brand small{font-size:12px}
- .les li{grid-template-columns:1fr;gap:2px}
+ .hero{padding:18px;border-radius:22px;gap:14px}
+ .hero p.tg{font-size:16px}
+ .glass{padding:14px 16px}.glass h3{font-size:20px}
+ .stk{flex:1 1 100%}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ql{min-height:104px;padding:14px;border-radius:18px}.ql i{font-size:32px}.ql b{font-size:17px}
+ .road{grid-template-columns:repeat(var(--n),96px);margin:0 -16px;padding-inline:16px}
+ .les li{grid-template-columns:40px minmax(0,1fr);gap:2px 10px}
+ .les li::before{grid-row:span 2;width:34px;height:34px;font-size:15px}
  .les .d small{display:inline;margin-inline-start:6px}
- .tiles{gap:10px}
- .tile{flex-direction:row;border-radius:14px}
- .art{aspect-ratio:auto;width:108px;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px}
+ .chead{min-height:200px;border-radius:22px}.chead>div{padding:18px}.chead .cemo{font-size:46px}
+ .tiles{gap:12px}
+ .tile{flex-direction:row;border-radius:18px}
+ .art{aspect-ratio:auto;width:112px;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px}
  .art::before{background:color-mix(in srgb,var(--c) 55%,#0006)}
+ .temo{position:relative;top:auto;inset:auto;font-size:26px}
  .num{font-size:30px}
  .chip{font-size:11px;padding:3px 8px}
- .tb{padding:10px 12px}
+ .tb{padding:10px 12px;border-top:0;border-inline-start:5px solid var(--c)}
  .tb h3{font-size:18px}
  .tb p{font-size:13.5px}
  .tb .dates{padding-top:2px;font-size:12.5px}
 }
-@media(prefers-reduced-motion:reduce){a.tile{transition:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
  <div class="wrap top-in">
   <a class="brand" href="#">
-   <span><h1>היסטוריה ט' <span>· מורה: יובל גיאת</span></h1><small>ט1 + ט8 · רמות ים · תשפ"ז</small></span>
+   <span class="logo" aria-hidden="true">⏳</span><span><h1>היסטוריה ט' <span>· מורה: יובל גיאת</span></h1><small>ט1 + ט8 · רמות ים · תשפ"ז</small></span>
   </a>
   <div class="hright"><nav class="tabs" aria-label="ניווט"><a href="#" data-v="home">הפרקים</a><a href="#calendar" data-v="cal">יומן השנה</a><a href="reading/" data-v="read">חומרי לימוד</a><a href="grades/" data-v="grd">הציונים שלי</a></nav><a class="tlogin" href="admin.html">כניסת מורה</a></div>
  </div>
@@ -265,40 +326,67 @@ function agendaItems() {
 }
 
 /* ---------- home ---------- */
+const EMO = { intro: '🔍', sci: '🔭', usa: '🗽', fr: '👑', ind: '🏭', imp: '🌍', ww1: '🪖' };
+const emo = u => EMO[u.id] || '📜';
+const dleft = s => Math.round((P(s) - today) / 864e5);
+const inDays = s => { const n = dleft(s); return n <= 0 ? 'היום!' : n === 1 ? 'מחר' : `בעוד ${n} ימים`; };
+const QUICK = [
+  ['reading/', '📖', 'חומר קריאה', 'הקריאות לכל שיעור', '#2563eb', '#06b6d4'],
+  ['concepts/', '🧠', 'מושגים', 'כל המושגים עם הסבר', '#7c3aed', '#ec4899'],
+  ['figures/', '🎭', 'דמויות', 'מי עשה מה בהיסטוריה', '#ea580c', '#facc15'],
+  ['concepts/skills.html', '🛠️', 'מיומנויות', 'איך עונים נכון', '#059669', '#22d3ee'],
+  ['grades/', '📊', 'הציונים שלי', 'וסימולטור לציון המחצית', '#16a34a', '#84cc16'],
+  ['#calendar', '🗓️', 'יומן השנה', 'מה קורה בכל שבוע', '#db2777', '#f97316']];
 function home() {
   const lessons = UNITS.flatMap(u => (u.lessons || []).map(l => ({ ...l, u })));
   const past = lessons.filter(l => l.date <= T).sort((a, b) => b.date.localeCompare(a.date))[0];
   const next = lessons.filter(l => l.date > T).sort((a, b) => a.date.localeCompare(b.date))[0];
   const show = (next && (!past || P(next.date) - today < 4 * 864e5)) ? next : (past || next);
-  const items = agendaItems().filter(x => (x.end || x.d) >= T && x.k !== 'lesson').slice(0, 4);
+  const ahead = agendaItems().filter(x => (x.end || x.d) >= T && x.k !== 'lesson');
+  const stickers = ahead.filter(x => dleft(x.d) <= 21).slice(0, 3);
   const week = Math.floor((today - P(D.start)) / 6048e5) + 1;
-  const curUnit = UNITS.find(u => status(u) === 'cur');
-  // "what's next" sits beside the next lesson on wide screens, and after the chapter tiles on phones
-  const upBox = cls => `<div class="box ${cls}"><div class="k" style="color:var(--mute)">מה בהמשך</div>
-      ${items.length ? `<ul class="ahead">${items.map(x => `<li><span class="when">${range(x.d, x.end)}</span><span><span class="tag ${x.k}">${TAGS[x.k]}</span> ${esc(x.t)}</span></li>`).join('')}</ul>` : '<p style="margin:6px 0 0;color:var(--mute)">אין אירועים קרובים.</p>'}
-      <div class="btns"><a class="btn alt" href="#calendar">ליומן השנה ←</a></div></div>`;
+  const curUnit = UNITS.find(u => status(u) === 'cur') || (show && show.u) || UNITS[0];
+  const SICON = { quiz: '📝', task: '🎯', hol: '🏖️', due: '⏰', event: '🎉' };
+  const curI = UNITS.indexOf(curUnit);
   return `
-  <div class="today"><b>${dow(T)}, ${today.getDate()} ב${MONTHS[today.getMonth()]} ${today.getFullYear()}</b>${week > 0 && week <= D.weeks ? ` · שבוע ${week} בשנת הלימודים` : ''}${curUnit ? ` · עכשיו לומדים: <b>${esc(curUnit.name)}</b>` : ''}</div>
-  <div class="status">
-    ${show ? `<div class="box nextcard" style="--c:${esc(show.u.color)}">
-      <div class="k">${show.date > T ? 'השיעור הבא · ' + dow(show.date) + ' ' + fmt(show.date) : 'השיעור האחרון · ' + fmt(show.date)}</div>
+  <section class="hero" style="--c:${esc(curUnit.color)};${curUnit.img ? `background-image:url('${esc(curUnit.img)}')` : ''}">
+    <div>
+      <span class="hi">👋 היי ט1 + ט8${week > 0 && week <= D.weeks ? ` · שבוע ${week} בשנה` : ''}</span>
+      <h2><small>עכשיו אנחנו ב...</small>${esc(curUnit.name)}<span class="emo">${emo(curUnit)}</span></h2>
+      ${curUnit.tag ? `<p class="tg">${esc(curUnit.tag)}</p>` : ''}
+    </div>
+    ${show ? `<div class="glass">
+      <div class="k">${show.date > T ? `⏭️ השיעור הבא · ${dow(show.date)} ${fmt(show.date)} · ${inDays(show.date)}` : `✅ השיעור האחרון · ${fmt(show.date)}`}</div>
       <h3>${esc(show.title)}</h3>
       <div class="u">${esc(show.u.name)}${next && show !== next ? ' · הבא: ' + fmt(next.date) + ' – ' + esc(next.title) : ''}</div>
       <div class="btns">${(lessonOpen(show) ? show.items || [] : []).map(([t, h]) => `<a class="btn" href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}
         <a class="btn alt" href="#p-${esc(show.u.id)}">לפרק המלא ←</a></div>
     </div>` : ''}
-    ${upBox('up-wide')}
-    ${NOTES.map(n => `<div class="notice">${n.title ? `<b>${esc(n.title)}:</b> ` : ''}${esc(n.text)}</div>`).join('')}
-  </div>
-  <div class="sec-h"><h2>הפרקים של השנה</h2><p>${UNITS.length} פרקים · פרק נפתח כשמגיעים אליו בכיתה</p></div>
+  </section>
+  ${stickers.length ? `<div class="stickers">${stickers.map(x => `<div class="stk ${x.k}"><i>${SICON[x.k] || '⏰'}</i><div><b>${esc(x.t)}</b><span>${dow(x.d)} ${range(x.d, x.end)} · ${inDays(x.d)}</span></div></div>`).join('')}</div>` : ''}
+  ${NOTES.map(n => `<div class="notice">📌 ${n.title ? `<b>${esc(n.title)}:</b> ` : ''}${esc(n.text)}</div>`).join('')}
+
+  <div class="sec-h"><h2>🚀 <em>ארגז הכלים</em> שלך</h2><p>כל מה שצריך כדי להצליח</p></div>
+  <div class="quick">${QUICK.map(([h, i, t, d, a, b]) => `<a class="ql" href="${h}" style="--a:${a};--b:${b}"><i>${i}</i><b>${t}</b><span>${d}</span></a>`).join('')}</div>
+
+  <div class="sec-h"><h2>🧭 <em>המסע שלנו</em> בזמן</h2><p>${UNITS.length} תחנות · כל פרק נפתח כשמגיעים אליו בכיתה</p></div>
+  <div class="box" style="padding:22px 12px 14px"><div class="road" style="--n:${UNITS.length}">${UNITS.map((u, i) => {
+    const st = status(u), o = unitOpen(u);
+    return `<${o ? `a href="#p-${esc(u.id)}"` : 'div'} class="st ${st}" style="--c:${esc(u.color)}">${i === curI ? '<span class="here">📍 אנחנו כאן</span>' : ''}<span class="bub">${o ? emo(u) : '🔒'}</span><b>${esc(u.name)}</b><small>${fmt(u.start)}</small></${o ? 'a' : 'div'}>`;
+  }).join('')}</div></div>
+
+  <div class="sec-h"><h2>📚 <em>הפרקים</em> של השנה</h2><p>לחצו על פרק כדי לראות שיעורים, מצגות ומטלות</p></div>
   <div class="tiles">${UNITS.map((u, i) => {
     const o = unitOpen(u), st = status(u);
-    const inner = `<div class="art" style="${u.img ? `background-image:url('${esc(u.img)}')` : ''}"><span class="num">${i + 1}</span>${chip(u)}</div>
-      <div class="tb"><h3>${esc(u.name)}</h3><p>${esc(u.tag)}</p><div class="dates">${fmt(u.start)} – ${fmt(u.end)}</div></div>`;
+    const inner = `<div class="art" style="${u.img ? `background-image:url('${esc(u.img)}')` : ''}"><span class="temo">${emo(u)}</span><span class="num">${i + 1}</span>${chip(u)}</div>
+      <div class="tb"><h3>${esc(u.name)}</h3><p>${esc(u.tag)}</p><div class="dates">🗓️ ${fmt(u.start)} – ${fmt(u.end)}</div></div>`;
     return o ? `<a class="tile s-${st}" href="#p-${esc(u.id)}" style="--c:${esc(u.color)}">${inner}</a>`
              : `<div class="tile lock" style="--c:${esc(u.color)}" aria-label="${esc(u.name)} – נעול עד ${fmt(u.start)}">${inner}</div>`;
   }).join('')}</div>
-  ${upBox('up-narrow')}`;
+
+  <div class="sec-h"><h2>🔮 <em>מה בהמשך</em></h2></div>
+  <div class="box">${ahead.length ? `<ul class="ahead">${ahead.slice(0, 6).map(x => `<li><span class="when">${range(x.d, x.end)}</span><span><span class="tag ${x.k}">${TAGS[x.k]}</span> ${esc(x.t)}</span></li>`).join('')}</ul>` : '<p style="margin:0;color:var(--mute)">אין אירועים קרובים</p>'}
+    <div class="btns"><a class="btn alt" href="#calendar">ליומן השנה ←</a></div></div>`;
 }
 
 /* ---------- chapter ---------- */
@@ -306,21 +394,21 @@ function chapter(id) {
   const i = UNITS.findIndex(u => u.id === id), u = UNITS[i];
   if (!u) return home();
   const back = '<a class="back" href="#">→ כל הפרקים</a>';
-  const head = `<div class="chead" style="--c:${esc(u.color)};${u.img ? `background-image:url('${esc(u.img)}')` : ''}"><div>
+  const head = `<div class="chead" style="--c:${esc(u.color)};${u.img ? `background-image:url('${esc(u.img)}')` : ''}"><span class="cemo">${emo(u)}</span><div>
       <div class="n">פרק ${i + 1} · ${fmt(u.start)} – ${fmt(u.end)}</div><h2>${esc(u.name)}</h2><p>${esc(u.tag)}</p></div></div>`;
-  if (!unitOpen(u)) return back + head + `<div class="box locked-msg" style="margin-top:18px"><h3>🔒 הפרק ייפתח ב${dow(u.start)} ${fmt(u.start)}</h3><p style="color:var(--mute);margin:6px 0 0">החומרים יופיעו כאן ביום השיעור הראשון של הפרק.</p></div>`;
+  if (!unitOpen(u)) return back + head + `<div class="box locked-msg" style="margin-top:18px"><div style="font-size:54px">🔒</div><h3>הפרק ייפתח ב${dow(u.start)} ${fmt(u.start)}</h3><p style="color:var(--mute);margin:6px 0 0">החומרים יופיעו כאן ביום השיעור הראשון של הפרק</p></div>`;
   const tasks = tasksOf(u);
   const les = (u.lessons || []).map(l => {
-    const o = lessonOpen(l), items = (l.items || []).filter(i => PREVIEW || i[2] !== 'teacher'); // teacher-only links never reach public.json anyway
+    const o = lessonOpen(l), items = (l.items || []).filter(i => PREVIEW || i[2] !== 'teacher');
     return `<li class="${o ? '' : 'lk'}"><span class="d">${fmt(l.date)}<small>${dow(l.date)}</small></span><div><div class="t">${esc(l.title)}</div>${o && items.length ? '<div class="it">' + items.map(([t, h, c]) => `<a${c === 'teacher' ? ' class="edit"' : ''} href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('') + '</div>' : ''}</div></li>`;
   }).join('');
   return back + head + `<div class="cbody" style="--c:${esc(u.color)}">
     <div class="box">${u.big ? `<div class="big"><small>הרעיון הגדול</small>${esc(u.big)}</div>` : ''}<ul class="les">${les}</ul>
       ${u.note ? `<p style="color:var(--mute);font-size:15px;margin:10px 0 0">${esc(u.note)}</p>` : ''}</div>
     <div class="side">
-      ${tasks.length ? `<div class="box"><h4>בחנים ומטלות</h4><ul class="ahead">${tasks.map(q => `<li><span class="when">${fmt(q.d)}</span><span><span class="tag ${q.k}">${TAGS[q.k]}</span> ${esc(q.t)}</span></li>`).join('')}</ul></div>` : ''}
-      ${(u.skills || []).length ? `<div class="box"><h4>מיומנויות שנתרגל</h4><ul>${u.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
-      ${READ_UNITS.includes(u.id) || (u.book && u.book[1]) ? `<div class="box"><h4>חומר קריאה</h4><div class="btns">${READ_UNITS.includes(u.id) ? `<a class="btn" href="reading/?u=${esc(u.id)}">עמודי הקריאה של הפרק</a>` : ''}${u.book && u.book[1] ? `<a class="btn alt" href="${esc(u.book[1])}" target="_blank" rel="noopener">${esc(u.book[0] || 'חומר קריאה')}</a>` : ''}</div></div>` : ''}
+      ${tasks.length ? `<div class="box"><h4>📝 בחנים ומטלות</h4><ul class="ahead">${tasks.map(q => `<li><span class="when">${fmt(q.d)}</span><span><span class="tag ${q.k}">${TAGS[q.k]}</span> ${esc(q.t)}${q.d >= T ? ` · <b style="color:var(--accent)">${inDays(q.d)}</b>` : ''}</span></li>`).join('')}</ul></div>` : ''}
+      ${(u.skills || []).length ? `<div class="box"><h4>🛠️ מיומנויות שנתרגל</h4><ul>${u.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
+      <div class="box"><h4>📖 חומרי לימוד</h4><div class="btns">${READ_UNITS.includes(u.id) ? `<a class="btn" href="reading/?u=${esc(u.id)}">עמודי הקריאה</a>` : ''}<a class="btn alt" href="concepts/?g=${esc(u.id)}">🧠 מושגים</a><a class="btn alt" href="figures/?u=${esc(u.id)}">🎭 דמויות</a>${u.book && u.book[1] ? `<a class="btn alt" href="${esc(u.book[1])}" target="_blank" rel="noopener">${esc(u.book[0] || 'חומר קריאה')}</a>` : ''}</div></div>
     </div></div>`;
 }
 
@@ -372,7 +460,7 @@ function calendar() {
   const semEnd = (MARKS.find(m => /תעודות מחצית/.test(m.t || '')) || {}).d;
   const leftSem = semEnd ? left.filter(d => d <= semEnd).length : null;
   const perUnit = u => { const all = (u.lessons || []).length, done = (u.lessons || []).filter(l => l.date < T).length; return { all, done }; };
-  return `<div class="sec-h"><h2>יומן השנה</h2><p>כל משבצת היא שבוע · השבוע הנוכחי במסגרת אדומה</p></div>
+  return `<div class="sec-h" style="margin-top:0"><h2>🗓️ <em>יומן השנה</em></h2><p>כל משבצת היא שבוע · השבוע הנוכחי במסגרת אדומה</p></div>
   <div class="stats">
     ${left[0] ? `<div class="stat"><b>${fmt(left[0])}</b><span>השיעור הבא</span></div>` : ''}
     ${leftSem !== null ? `<div class="stat"><b>${leftSem}</b><span>שיעורים עד סוף המחצית (${fmt(semEnd)})</span></div>` : ''}
