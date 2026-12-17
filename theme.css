@@ -1,6 +1,6 @@
 /* Shared colourful look for the study pages (loaded after each page's own styles) */
 @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap');
-:root{--g1:#7b2d1e;--g2:#b0532a;--g3:#d99a3c;--bg:light-dark(#f8f1e4,#16110c);--card:light-dark(#fffdf8,#221a13);--line:light-dark(#eadcc3,#3a2d20);--soft:light-dark(#f3e7d2,#2c2219)}
+:root{--navy:#7b2d1e;--g1:#7b2d1e;--g2:#b0532a;--g3:#d99a3c;--bg:light-dark(#f8f1e4,#16110c);--card:light-dark(#fffdf8,#221a13);--line:light-dark(#eadcc3,#3a2d20);--soft:light-dark(#f3e7d2,#2c2219)}
 body{background:var(--bg) radial-gradient(60vw 40vw at 100% -10%,light-dark(#f6d9b8,#3a2414) 0,transparent 70%) no-repeat,var(--bg) radial-gradient(50vw 40vw at -10% 30%,light-dark(#efe0c4,#2a2015) 0,transparent 70%) no-repeat;background-attachment:fixed}
 h1,h2,h3,h4,.top b{font-family:Rubik,Heebo,Arial,sans-serif}
 .top{background:linear-gradient(110deg,var(--g1),var(--g2) 60%,var(--g3));border-bottom:3px solid #e8c27a;box-shadow:0 6px 24px -10px #7b2d1eaa}
