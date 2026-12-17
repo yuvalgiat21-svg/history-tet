@@ -8,23 +8,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@500;700;800;900&family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
- --bg:light-dark(#f6f3ff,#100e1c);--card:light-dark(#fff,#1b1830);--ink:light-dark(#1d1b2e,#efedf7);--mute:light-dark(#5f5b78,#a9a5c0);
- --line:light-dark(#e6e0f7,#2c2846);--soft:light-dark(#f0ebff,#25213d);--navy:#4f2bd8;--accent:#ff4d6d;--g1:#4f2bd8;--g2:#a42bc9;--g3:#ff5b4a;
+ --bg:light-dark(#f8f1e4,#16110c);--card:light-dark(#fffdf8,#221a13);--ink:light-dark(#2a1d14,#f3ece2);--mute:light-dark(#76604c,#bba993);
+ --line:light-dark(#eadcc3,#3a2d20);--soft:light-dark(#f3e7d2,#2c2219);--navy:#7b2d1e;--accent:#c2410c;--g1:#7b2d1e;--g2:#b0532a;--g3:#d99a3c;
  --hol:light-dark(#d9ecff,#1d2f4d);--holInk:light-dark(#1f5fa8,#a9c6f2);--lw:170px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip;
- background:radial-gradient(60vw 40vw at 100% -5%,light-dark(#ffd9e8,#2b1430) 0,transparent 70%) no-repeat fixed,radial-gradient(55vw 45vw at -10% 45%,light-dark(#d6f1ff,#0f2233) 0,transparent 70%) no-repeat fixed,var(--bg)}
+ background:radial-gradient(60vw 40vw at 100% -5%,light-dark(#f6d9b8,#3a2414) 0,transparent 70%) no-repeat fixed,radial-gradient(55vw 45vw at -10% 45%,light-dark(#efe0c4,#2a2015) 0,transparent 70%) no-repeat fixed,var(--bg)}
 h1,h2,h3{font-family:Rubik,Heebo,Arial,sans-serif;font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
 a{color:inherit}
 .wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* header */
-.top{background:linear-gradient(110deg,var(--g1),var(--g2) 60%,var(--g3));color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 8px 26px -12px #4f2bd8cc}
+.top{background:linear-gradient(110deg,var(--g1),var(--g2) 60%,var(--g3));color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 8px 26px -12px #7b2d1ecc;border-bottom:3px solid #d99a3c}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.logo{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:26px;flex:none;rotate:-6deg;box-shadow:0 6px 14px #0003}
+.logo{width:46px;height:46px;border-radius:14px;background:#f8ecd4;display:grid;place-items:center;font-size:26px;flex:none;rotate:-6deg;box-shadow:0 6px 14px #0003}
 .brand h1{font-size:clamp(21px,2.6vw,28px);font-weight:900}
 .brand h1 span{font-weight:500;font-size:.68em;color:#ffffffcc}
 .brand small{display:block;color:#ffffffbb;font-size:13px;margin-top:2px}
@@ -67,10 +67,10 @@ main:focus{outline:none}
 .stk i{font-style:normal;font-size:26px}
 .stk b{display:block;font:800 18px Rubik,Heebo,sans-serif}
 .stk span{font-size:13.5px;opacity:.92;font-weight:600}
-.stk.quiz{background:linear-gradient(120deg,#ff4d6d,#ff8a3d)}
-.stk.task{background:linear-gradient(120deg,#4f2bd8,#00a6ff)}
+.stk.quiz{background:linear-gradient(120deg,#8c1f2b,#d9783c)}
+.stk.task{background:linear-gradient(120deg,#7b2d1e,#00a6ff)}
 .stk.hol{background:linear-gradient(120deg,#0ea5a3,#34d399)}
-.stk.due,.stk.event{background:linear-gradient(120deg,#a42bc9,#ec4899)}
+.stk.due,.stk.event{background:linear-gradient(120deg,#5e2a4f,#b0532a)}
 .notice{margin-top:14px;background:light-dark(#fff3b8,#3a3214);border-radius:16px;padding:12px 16px;font-size:16px;rotate:-.4deg;box-shadow:0 10px 20px -16px #b88a00;border-inline-start:6px solid #ffb703}
 .notice b{color:light-dark(#8a5a00,#f3c66b)}
 
@@ -118,7 +118,7 @@ a.tile:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:0 22px 40px -2
 .tile.s-cur{box-shadow:0 0 0 3px var(--accent),0 20px 40px -20px var(--accent)}
 .tile.lock .art{filter:grayscale(.7) brightness(.9)}
 .tile.lock .tb h3,.tile.lock .tb p{opacity:.65}
-.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:0 12px 26px -22px #4f2bd866}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:0 12px 26px -22px #7b2d1e44}
 .ahead{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .ahead li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;font-size:15px}
 .ahead .when{font-weight:800;font-size:14px;color:var(--mute);min-width:48px}
@@ -331,12 +331,12 @@ const emo = u => EMO[u.id] || '📜';
 const dleft = s => Math.round((P(s) - today) / 864e5);
 const inDays = s => { const n = dleft(s); return n <= 0 ? 'היום!' : n === 1 ? 'מחר' : `בעוד ${n} ימים`; };
 const QUICK = [
-  ['reading/', '📖', 'חומר קריאה', 'הקריאות לכל שיעור', '#2563eb', '#06b6d4'],
-  ['concepts/', '🧠', 'מושגים', 'כל המושגים עם הסבר', '#7c3aed', '#ec4899'],
-  ['figures/', '🎭', 'דמויות', 'מי עשה מה בהיסטוריה', '#ea580c', '#facc15'],
-  ['concepts/skills.html', '🛠️', 'מיומנויות', 'איך עונים נכון', '#059669', '#22d3ee'],
-  ['grades/', '📊', 'הציונים שלי', 'וסימולטור לציון המחצית', '#16a34a', '#84cc16'],
-  ['#calendar', '🗓️', 'יומן השנה', 'מה קורה בכל שבוע', '#db2777', '#f97316']];
+  ['reading/', '📖', 'חומר קריאה', 'הקריאות לכל שיעור', '#7b2d1e', '#c8693a'],
+  ['concepts/', '🧠', 'מושגים', 'כל המושגים עם הסבר', '#5e2a4f', '#b0532a'],
+  ['figures/', '🎭', 'דמויות', 'מי עשה מה בהיסטוריה', '#9a4a16', '#e0a43a'],
+  ['concepts/skills.html', '🛠️', 'מיומנויות', 'איך עונים נכון', '#2f5547', '#8f9a46'],
+  ['grades/', '📊', 'הציונים שלי', 'וסימולטור לציון המחצית', '#3c5a2c', '#b8963a'],
+  ['#calendar', '🗓️', 'יומן השנה', 'מה קורה בכל שבוע', '#8c1f2b', '#d9783c']];
 function home() {
   const lessons = UNITS.flatMap(u => (u.lessons || []).map(l => ({ ...l, u })));
   const past = lessons.filter(l => l.date <= T).sort((a, b) => b.date.localeCompare(a.date))[0];
