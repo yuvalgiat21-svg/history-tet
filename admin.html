@@ -332,6 +332,38 @@ function calendarHtml() {
     ${btn('+ פס', 'push', 'extra', 'sm ghost', 'data-tpl="extra"')}</div>`;
 }
 
+// Codes: students' personal grade codes + teacher key, kept encrypted in codes.enc (built by tools/codes-enc.mjs)
+async function loadCodes() {
+  try {
+    const r = await fetch(`codes.enc?t=${Date.now()}`, { cache: 'no-store' });
+    S.codes = r.ok ? await decryptData(await r.json(), S.password) : { err: 'קובץ הקודים לא נמצא' };
+  } catch { S.codes = { err: 'לא הצלחתי לפתוח את קובץ הקודים' }; }
+  if (S.tab === 'codes') viewEditor();
+}
+function codesHtml() {
+  if (!S.codes) { loadCodes(); return '<div class="card">טוען את הקודים...</div>'; }
+  if (S.codes.err) return `<div class="msg err">${esc(S.codes.err)}</div>`;
+  const q = (S.codeQ || '').trim();
+  const cp = v => `<button type="button" class="btn sm ghost" data-copy="${esc(v)}">העתקה</button>`;
+  const rows = cls => S.codes.students.filter(x => x.cls === cls && (!q || x.name.includes(q)));
+  return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin-bottom:6px">🔑 קודים של המורה</h3>
+    <p class="help">לא מעבירים לתלמידים. מופיע רק כאן, אחרי כניסה עם סיסמה.</p>
+    ${S.codes.teacher.map(t => `<div class="row" style="align-items:center;gap:10px;margin-top:8px"><span style="flex:1">${esc(t.label)}</span><code dir="ltr" class="secret" style="font-size:16px;background:var(--soft);padding:4px 10px;border-radius:8px">••••••••</code><button type="button" class="btn sm ghost" data-reveal>הצגה</button>${cp(t.value)}</div>`).join('')}
+    <p class="help" style="margin-top:10px">סיסמת "כניסת מורה" היא הסיסמה שנכנסת איתה לכאן.</p></div>
+  <div class="card"><h3 style="font-size:20px;margin-bottom:6px">🎓 קודים אישיים לדף "הציונים שלי"</h3>
+    <p class="help">כל תלמיד רואה רק את הציונים שלו עם הקוד שלו. עודכן ${esc(S.codes.updated || '')}</p>
+    <input id="codeQ" placeholder="חיפוש תלמיד..." value="${esc(q)}" style="margin:8px 0 12px;max-width:320px">
+    ${['ט1', 'ט8'].map(c => `<h4 style="margin:12px 0 6px">${c} (${rows(c).length})</h4><table style="width:100%;border-collapse:collapse">${rows(c).map(x => `<tr style="border-top:1px solid var(--line)"><td style="padding:6px 4px">${esc(x.name)}</td><td dir="ltr" style="font:700 16px monospace;letter-spacing:.08em;text-align:end">${esc(x.code)}</td><td style="width:1%;padding-inline-start:8px">${cp(x.code)}</td></tr>`).join('')}</table>`).join('')}
+  </div>`;
+}
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = 'הועתק ✓'; setTimeout(() => c.textContent = 'העתקה', 1500); } catch {} }
+  const r = e.target.closest('[data-reveal]');
+  if (r) { const s = r.parentElement.querySelector('.secret'), v = r.parentElement.querySelector('[data-copy]').dataset.copy; const hid = s.textContent.startsWith('•'); s.textContent = hid ? v : '••••••••'; r.textContent = hid ? 'הסתרה' : 'הצגה'; }
+});
+document.addEventListener('input', e => { if (e.target.id === 'codeQ') { S.codeQ = e.target.value; viewEditor(); const i = document.getElementById('codeQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+
 function settingsHtml() {
   return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin-bottom:10px">שנת הלימודים</h3>
     <div class="row">${inp('start', 'השבוע הראשון בגאנט מתחיל ב-', { type: 'date' })}${inp('weeks', 'כמה שבועות בגאנט', { type: 'number' })}</div>
@@ -345,7 +377,7 @@ function settingsHtml() {
 
 function viewEditor() {
   const d = S.data;
-  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['set', 'הגדרות']];
+  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['codes', 'קודים'], ['set', 'הגדרות']];
   app.innerHTML = `<div class="bar">
       <span id="st" class="st ${S.dirty ? 'dirty' : ''}">${S.dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור'}</span>
       <button class="btn ghost" data-act="preview">תצוגה מקדימה</button>
@@ -354,7 +386,7 @@ function viewEditor() {
     ${S.msg ? `<div class="msg ${S.msg.ok ? 'ok' : 'err'}">${esc(S.msg.text)}</div>` : ''}
     <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t}</button>`).join('')}</div>
     <div id="pane">${S.tab === 'units' ? d.units.map(unitHtml).join('') + btn('+ פרק חדש', 'push', 'units', 'sea', 'data-tpl="unit"')
-      : S.tab === 'cal' ? calendarHtml() : settingsHtml()}</div>`;
+      : S.tab === 'cal' ? calendarHtml() : S.tab === 'codes' ? codesHtml() : settingsHtml()}</div>`;
 }
 
 app.addEventListener('input', e => {
@@ -413,7 +445,7 @@ app.addEventListener('click', async e => {
     if (S.dirty && !confirm('יש שינויים שלא נשמרו. לצאת בכל זאת?')) return;
     try { localStorage.removeItem('hp-preview'); } catch {}
     if (act === 'forget') store.del('hp-token');
-    S.dirty = false; S.data = null; S.password = ''; S.msg = null; viewLogin();
+    S.dirty = false; S.data = null; S.codes = null; S.password = ''; S.msg = null; viewLogin();
   }
 });
 
