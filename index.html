@@ -298,6 +298,7 @@ const range = (a, b) => b && b !== a ? `${fmt(a)}–${fmt(b)}` : fmt(a);
 const UNITS = D.units, EXTRA = D.extra || [], MARKS = D.marks || [], NOTES = D.notes || [];
 const unitOpen = u => PREVIEW || u.open;
 const lessonOpen = l => PREVIEW || l.open;
+const vlink = (h, l) => { if (!PREVIEW || (l && l.date <= T)) return h; const m = String(h).match(/\/history-tet\/((?:decks|reading|quiz|ww1)\/[^?#]+\.(?:html|json))/); return m ? 'vault/view.html?f=' + encodeURIComponent(m[1]) : h; };
 const status = u => u.end < T ? 'done' : (u.start <= T ? 'cur' : 'next');
 const tasksOf = u => (u.quiz || []).map(q => typeof q === 'string' ? { d: q, t: 'בוחן', k: 'quiz' }
   : { d: q.d, t: q.t || (q.k === 'task' ? 'מטלה' : 'בוחן'), k: q.k === 'task' ? 'task' : 'quiz' }).filter(q => q.d);
@@ -359,7 +360,7 @@ function home() {
       <div class="k">${show.date > T ? `⏭️ השיעור הבא · ${dow(show.date)} ${fmt(show.date)} · ${inDays(show.date)}` : `✅ השיעור האחרון · ${fmt(show.date)}`}</div>
       <h3>${esc(show.title)}</h3>
       <div class="u">${esc(show.u.name)}${next && show !== next ? ' · הבא: ' + fmt(next.date) + ' – ' + esc(next.title) : ''}</div>
-      <div class="btns">${(lessonOpen(show) ? show.items || [] : []).map(([t, h]) => `<a class="btn" href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}
+      <div class="btns">${(lessonOpen(show) ? show.items || [] : []).map(([t, h]) => `<a class="btn" href="${esc(vlink(h, show))}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}
         <a class="btn alt" href="#p-${esc(show.u.id)}">לפרק המלא ←</a></div>
     </div>` : ''}
   </section>
@@ -400,7 +401,7 @@ function chapter(id) {
   const tasks = tasksOf(u);
   const les = (u.lessons || []).map(l => {
     const o = lessonOpen(l), items = (l.items || []).filter(i => PREVIEW || i[2] !== 'teacher');
-    return `<li class="${o ? '' : 'lk'}"><span class="d">${fmt(l.date)}<small>${dow(l.date)}</small></span><div><div class="t">${esc(l.title)}</div>${o && items.length ? '<div class="it">' + items.map(([t, h, c]) => `<a${c === 'teacher' ? ' class="edit"' : ''} href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('') + '</div>' : ''}</div></li>`;
+    return `<li class="${o ? '' : 'lk'}"><span class="d">${fmt(l.date)}<small>${dow(l.date)}</small></span><div><div class="t">${esc(l.title)}</div>${o && items.length ? '<div class="it">' + items.map(([t, h, c]) => `<a${c === 'teacher' ? ' class="edit"' : ''} href="${esc(vlink(h, l))}" target="_blank" rel="noopener">${esc(t)}</a>`).join('') + '</div>' : ''}</div></li>`;
   }).join('');
   return back + head + `<div class="cbody" style="--c:${esc(u.color)}">
     <div class="box">${u.big ? `<div class="big"><small>הרעיון הגדול</small>${esc(u.big)}</div>` : ''}<ul class="les">${les}</ul>

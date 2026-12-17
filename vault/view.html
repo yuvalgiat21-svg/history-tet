@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>צפיית מורה</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f8f1e4;font:17px/1.6 Assistant,Arial,sans-serif;color:#2a1d14}
+.card{background:#fffdf8;border-radius:20px;padding:24px;max-width:420px;width:calc(100% - 32px);box-shadow:0 16px 40px -24px #7b2d1e}
+h1{font:800 24px Rubik,Heebo,Arial,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;color:#76604c}
+input{font:inherit;width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid #eadcc3;border-radius:12px;margin-bottom:10px}
+button{font:700 16px Rubik,Heebo,sans-serif;width:100%;padding:11px;border:0;border-radius:999px;color:#fff;background:linear-gradient(120deg,#7b2d1e,#b0532a);cursor:pointer}
+.err{color:#a8322a;font-weight:700}
+</style>
+</head>
+<body>
+<form class="card" id="f">
+ <h1>🔒 קובץ שעוד לא נפתח לתלמידים</h1>
+ <p id="what">הכניסו את סיסמת הניהול כדי לצפות בו</p>
+ <input id="pw" type="password" autocomplete="current-password" required placeholder="סיסמת ניהול">
+ <div id="msg"></div>
+ <button id="go">פתיחה</button>
+</form>
+<script type="module">
+import { decryptData } from '../shared.js';
+const path = new URLSearchParams(location.search).get('f') || '';
+const $ = s => document.querySelector(s);
+$('#what').textContent = `${path.split('/').pop()} · הכניסו את סיסמת הניהול כדי לצפות בו`;
+async function open(pw) {
+  const msg = $('#msg'); msg.className = ''; msg.textContent = 'פותח...';
+  // already released? go to the real file
+  const live = await fetch('../' + path, { method: 'HEAD', cache: 'no-store' }).catch(() => null);
+  if (live && live.ok) return location.replace('../' + path);
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(path)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const idx = await fetch('index.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
+  if (!idx[h]) { msg.className = 'err'; msg.textContent = 'הקובץ לא נמצא בכספת'; return; }
+  let it;
+  try { it = await decryptData(await fetch(idx[h], { cache: 'no-store' }).then(r => r.json()), pw); }
+  catch { msg.className = 'err'; msg.textContent = 'הסיסמה שגויה'; sessionStorage.removeItem('vpw'); return; }
+  sessionStorage.setItem('vpw', pw);
+  const bytes = Uint8Array.from(atob(it.b64), c => c.charCodeAt(0));
+  const type = path.endsWith('.html') ? 'text/html;charset=utf-8' : path.endsWith('.json') ? 'application/json;charset=utf-8' : 'application/octet-stream';
+  location.replace(URL.createObjectURL(new Blob([bytes], { type })));
+}
+$('#f').onsubmit = e => { e.preventDefault(); open($('#pw').value); };
+const saved = sessionStorage.getItem('vpw'); if (saved) open(saved);
+</script>
+</body>
+</html>
