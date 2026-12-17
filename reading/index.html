@@ -83,12 +83,13 @@ async function route() {
   if (!M) {
     M = await fetch('units.json', { cache: 'no-cache' }).then(r => r.json());
     // a unit's readings open with the unit: its file is released on the unit's start date
-    await Promise.all(M.units.filter(u => u.ready).map(async u => { u.ready = await fetch(u.id + '.json', { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok).catch(() => false); }));
+    const V = await import('../vault/vfetch.js');
+    await Promise.all(M.units.filter(u => u.ready).map(async u => { u.ready = await fetch(u.id + '.json', { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok).catch(() => false) || await V.inVault('reading/' + u.id + '.json'); }));
   }
   const q = new URLSearchParams(location.search), u = q.get('u'), r = +(q.get('r') || 1);
   const unit = M.units.find(x => x.id === u && x.ready);
   if (!unit) return home();
-  const D = await fetch(u + '.json', { cache: 'no-cache' }).then(x => x.json());
+  const D = await (await import('../vault/vfetch.js')).vjson('reading/' + u + '.json');
   document.documentElement.style.setProperty('--c', unit.color);
   const R = D.readings.find(x => x.n === r) || D.readings[0];
   document.title = `קריאה ${R.n}: ${R.title}`;

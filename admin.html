@@ -138,6 +138,7 @@ function viewLogin(err) {
       S.sha = j.sha;
       try { S.data = await decryptData(JSON.parse(b64ToUtf8(j.content)), S.password); }
       catch { return viewLogin('הסיסמה שגויה.'); }
+      try { sessionStorage.setItem('vpw', S.password); } catch {}
       normalize(S.data); await loadCal(); await loadImgs(); await applyPending(); viewEditor();
     } catch { viewLogin('אין חיבור לאינטרנט, או ש-GitHub לא זמין כרגע.'); }
   });
@@ -150,6 +151,7 @@ async function viewOnlyLogin() {
     const r = await fetch(`${FILE}?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return viewLogin('לא הצלחתי לטעון את החומרים. נסה שוב בעוד רגע.');
     try { S.data = await decryptData(await r.json(), S.password); } catch { return viewLogin('הסיסמה שגויה.'); }
+    try { sessionStorage.setItem('vpw', S.password); } catch {}
     normalize(S.data);
     const c = await fetch(`calendar.json?t=${Date.now()}`, { cache: 'no-store' }).then(x => x.ok ? x.json() : null).catch(() => null);
     S.data.__cal = c || { holidays: [], events: [] }; S.data.__cal.holidays ||= []; S.data.__cal.events ||= []; S.calOrig = JSON.stringify(S.data.__cal);
@@ -332,6 +334,39 @@ function calendarHtml() {
     ${btn('+ פס', 'push', 'extra', 'sm ghost', 'data-tpl="extra"')}</div>`;
 }
 
+// All files for the whole year, including ones still locked for students (vault/manifest.enc, built by tools/vault-index.mjs)
+async function loadFiles() {
+  try {
+    const r = await fetch(`vault/manifest.enc?t=${Date.now()}`, { cache: 'no-store' });
+    S.files = r.ok ? await decryptData(await r.json(), S.password) : [];
+  } catch { S.files = { err: 'לא הצלחתי לפתוח את רשימת הקבצים' }; }
+  if (S.tab === 'files') viewEditor();
+}
+const UNAME = { usa: 'המהפכה האמריקנית', fr: 'המהפכה הצרפתית', ind: 'המהפכה התעשייתית', imp: 'אימפריאליזם', ww1: 'מלחמת העולם הראשונה', sci: 'המהפכה המדעית', method: 'מושגי יסוד', intro: 'מבוא' };
+const DECK = n => n.replace(/^lesson(\d+)$/, 'שיעור $1').replace(/^ind(\d)$/, 'המהפכה התעשייתית $1').replace(/^imp(\d)$/, 'אימפריאליזם $1').replace(/^ww1-(\d)$/, 'מלחמת העולם הראשונה $1');
+function fileInfo(path) {
+  let m;
+  if ((m = path.match(/^decks\/(.+)\.html$/))) return ['🎞️', 'מצגת: ' + DECK(m[1]), 'vault/view.html?f=' + encodeURIComponent(path)];
+  if ((m = path.match(/^reading\/(\w+)\.json$/))) return ['📖', 'חומר קריאה: ' + (UNAME[m[1]] || m[1]), 'reading/?u=' + m[1]];
+  if ((m = path.match(/^concepts\/c-(\w+)\.json$/))) return ['🧠', 'מושגים: ' + (UNAME[m[1]] || m[1]), 'concepts/?g=' + m[1]];
+  if ((m = path.match(/^figures\/f-(\w+)\.json$/))) return ['🎭', 'דמויות: ' + (UNAME[m[1]] || m[1]), 'figures/?u=' + m[1]];
+  if ((m = path.match(/^quiz\/(\w+)\.json$/))) return ['📝', 'בוחן: ' + (UNAME[m[1]] || m[1]), 'quiz/?q=' + m[1]];
+  if (path === 'ww1/topics.json') return ['🎯', 'עבודה קבוצתית: מלחמת העולם הראשונה', 'ww1/'];
+  return ['📄', path, 'vault/view.html?f=' + encodeURIComponent(path)];
+}
+function filesHtml() {
+  if (!S.files) { loadFiles(); return '<div class="card">טוען את רשימת הקבצים...</div>'; }
+  if (S.files.err) return `<div class="msg err">${esc(S.files.err)}</div>`;
+  const today = israelToday();
+  return `<div class="card"><h3 style="font-size:20px;margin-bottom:6px">📂 כל הקבצים עד סוף השנה</h3>
+    <p class="help">הקבצים שנעולים לתלמידים עד התאריך שלהם. לך הם נפתחים כאן כבר עכשיו, וגם בתצוגה המקדימה.</p>
+    <table style="width:100%;border-collapse:collapse;margin-top:8px">${S.files.map(f => { const [i, t, href] = fileInfo(f.path), open = f.open <= today;
+      return `<tr style="border-top:1px solid var(--line)"><td style="padding:8px 4px;font-size:20px;width:1%">${i}</td><td style="padding:8px 4px">${esc(t)}</td>
+      <td style="white-space:nowrap;color:var(--mute);font-size:14px">${open ? 'פתוח לתלמידים' : '🔒 לתלמידים מ-' + f.open.split('-').reverse().slice(0, 2).map(Number).join('.')}</td>
+      <td style="width:1%;padding-inline-start:8px"><button type="button" class="btn sm ghost" data-open="${esc(href)}">פתיחה</button></td></tr>`; }).join('')}</table></div>`;
+}
+document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) window.open(o.dataset.open, '_blank'); });
+
 // Codes: students' personal grade codes + teacher key, kept encrypted in codes.enc (built by tools/codes-enc.mjs)
 async function loadCodes() {
   try {
@@ -377,7 +412,7 @@ function settingsHtml() {
 
 function viewEditor() {
   const d = S.data;
-  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['codes', 'קודים'], ['set', 'הגדרות']];
+  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['files', 'כל הקבצים'], ['codes', 'קודים'], ['set', 'הגדרות']];
   app.innerHTML = `<div class="bar">
       <span id="st" class="st ${S.dirty ? 'dirty' : ''}">${S.dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור'}</span>
       <button class="btn ghost" data-act="preview">תצוגה מקדימה</button>
@@ -386,7 +421,7 @@ function viewEditor() {
     ${S.msg ? `<div class="msg ${S.msg.ok ? 'ok' : 'err'}">${esc(S.msg.text)}</div>` : ''}
     <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t}</button>`).join('')}</div>
     <div id="pane">${S.tab === 'units' ? d.units.map(unitHtml).join('') + btn('+ פרק חדש', 'push', 'units', 'sea', 'data-tpl="unit"')
-      : S.tab === 'cal' ? calendarHtml() : S.tab === 'codes' ? codesHtml() : settingsHtml()}</div>`;
+      : S.tab === 'cal' ? calendarHtml() : S.tab === 'files' ? filesHtml() : S.tab === 'codes' ? codesHtml() : settingsHtml()}</div>`;
 }
 
 app.addEventListener('input', e => {
@@ -445,7 +480,8 @@ app.addEventListener('click', async e => {
     if (S.dirty && !confirm('יש שינויים שלא נשמרו. לצאת בכל זאת?')) return;
     try { localStorage.removeItem('hp-preview'); } catch {}
     if (act === 'forget') store.del('hp-token');
-    S.dirty = false; S.data = null; S.codes = null; S.password = ''; S.msg = null; viewLogin();
+    try { sessionStorage.removeItem('vpw'); } catch {}
+    S.dirty = false; S.data = null; S.codes = null; S.files = null; S.password = ''; S.msg = null; viewLogin();
   }
 });
 

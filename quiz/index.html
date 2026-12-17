@@ -85,9 +85,8 @@ async function start() {
       Object.entries(QUIZZES).map(([k, v]) => `<a class="card" href="?q=${k}"><h3>${esc(v)}</h3><span style="color:var(--mute)">10 שאלות אמריקאיות</span></a>`).join('') + `</div>`;
     return;
   }
-  const qr = await fetch(qid + '.json', { cache: 'no-cache' });
-  if (!qr.ok) { app.innerHTML = `<div class="msg">הבוחן עוד לא נפתח</div>`; return; }
-  Q = await qr.json();
+  Q = await (await import('../vault/vfetch.js')).vjson('quiz/' + qid + '.json');
+  if (!Q) { app.innerHTML = `<div class="msg">הבוחן עוד לא נפתח</div>`; return; }
   document.documentElement.style.setProperty('--c', Q.color);
   document.title = Q.title;
   if (localStorage.getItem('qdone_' + qid)) return showDone(true);

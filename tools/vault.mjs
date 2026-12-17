@@ -21,3 +21,4 @@ for (let i = 0; i < a.length; i += 2) {
   console.log('locked', path, 'until', open);
 }
 await writeFile('vault/index.json', JSON.stringify(idx));
+await import('./vault-index.mjs'); // refresh index + encrypted manifest

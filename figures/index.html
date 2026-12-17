@@ -41,7 +41,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 let F = [], cur = new URLSearchParams(location.search).get('u') || 'all';
 // Each unit's figures open with the unit (files of future units are released on their date)
-Promise.all(Object.keys(UNITS).map(u => fetch('f-' + u + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null))).then(ds => {
+import('../vault/vfetch.js').then(V => Promise.all(Object.keys(UNITS).map(u => V.vjson('figures/f-' + u + '.json')))).then(ds => {
   F = ds.filter(Boolean).flatMap(d => d.figures); if (!F.length) throw 0;
   if (cur !== 'all' && !F.some(f => f.unit === cur)) cur = 'all';
   const used = Object.keys(UNITS).filter(u => F.some(f => f.unit === u));

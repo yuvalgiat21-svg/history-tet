@@ -200,7 +200,7 @@ function showTab(t) {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 // ---------- data ----------
-fetch('topics.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(t => { S.topics = t; renderAll(); }).catch(() => { document.querySelector('main, body').insertAdjacentHTML('afterbegin', '<p style="padding:16px;font-weight:700">העבודה הקבוצתית תיפתח בשיעור שבו המורה יציג אותה</p>'); });
+import('../vault/vfetch.js').then(V => V.vjson('ww1/topics.json')).then(t => { if (!t) throw 0; return t; }).then(t => { S.topics = t; renderAll(); }).catch(() => { document.querySelector('main, body').insertAdjacentHTML('afterbegin', '<p style="padding:16px;font-weight:700">העבודה הקבוצתית תיפתח בשיעור שבו המורה יציג אותה</p>'); });
 db.ref('.info/connected').on('value', s => { $('#conn').textContent = s.val() ? '' : 'מתחבר...'; });
 // data written by anyone: keep only well-formed entries (names = list of short strings, links = Google Docs/Drive only)
 const cleanRegs = v => { const o = {}; for (const [c, t] of Object.entries(v || {})) { o[c] = {}; for (const [id, r] of Object.entries(t || {})) { const n = r && (Array.isArray(r.names) ? r.names : Object.values(r.names || {})).filter(x => typeof x === 'string').map(x => x.slice(0, 60)); if (n && n.length) o[c][id] = { ...r, names: n }; } } return o; };

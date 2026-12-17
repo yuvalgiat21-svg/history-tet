@@ -25,7 +25,7 @@ const br = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<b
 let G = [], cur = new URLSearchParams(location.search).get('g') || 'all';
 // Each unit's concepts open with the unit (files of future units are released on their date)
 const GIDS = ['method', 'sci', 'usa', 'fr', 'ind', 'imp', 'ww1'];
-Promise.all(GIDS.map(g => fetch('c-' + g + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null))).then(gs => {
+import('../vault/vfetch.js').then(V => Promise.all(GIDS.map(g => V.vjson('concepts/c-' + g + '.json')))).then(gs => {
   G = gs.filter(Boolean); if (!G.length) throw 0;
   if (cur !== 'all' && !G.some(g => g.id === cur)) cur = 'all';
   $('#chips').innerHTML = `<button data-g="all">הכול</button>` + G.map(g => `<button data-g="${g.id}" style="--c:${COLORS[g.id] || '#1d2852'}">${esc(g.name)}</button>`).join('');
