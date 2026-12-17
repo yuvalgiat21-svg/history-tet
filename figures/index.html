@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דמויות היסטוריות: היסטוריה ט'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../concepts/study.css?v=3">
+<style>
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.fig{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;overflow:hidden}
+.fig summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.fig summary::-webkit-details-marker{display:none}
+.fig .ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.fig h3{font-size:18px}
+.fig .yr{color:var(--c);font:700 13.5px Heebo,sans-serif}
+.fig .rl{color:var(--mute);font-size:14.5px;line-height:1.45}
+.fig[open]{grid-column:1/-1}
+.body{padding:0 18px 16px;font-size:16.5px}
+.body ul{margin:6px 0 10px;padding-inline-start:22px}
+.body blockquote{margin:8px 0 12px;padding:10px 14px;background:var(--soft);border-radius:10px;border-inline-start:4px solid var(--c)}
+.body blockquote cite{display:block;font-style:normal;color:var(--mute);font-size:14px}
+.rem{background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:10px;padding:8px 12px;font-weight:700}
+.grp{margin-bottom:22px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><b>היסטוריה ט'</b><nav class="sub" aria-label="חומרי לימוד"><a href="../reading/">קריאה</a><a href="../concepts/">מושגים</a><a href="./" aria-current="page">דמויות</a><a href="../concepts/skills.html">מיומנויות</a></nav><a class="home" href="../">לאתר</a></div></div>
+<main><div class="wrap">
+ <div class="hero"><h1>דמויות היסטוריות</h1><p>האנשים החשובים שלמדנו עליהם: מי הם, מה עשו ומה חשוב לזכור. לחצו על דמות כדי לפתוח</p></div>
+ <div class="tools"><input type="search" id="q" placeholder="חיפוש דמות..." aria-label="חיפוש דמות"><span id="cnt" class="cnt"></span></div>
+ <nav class="chips" id="chips" aria-label="פרקים"></nav>
+ <div id="list"><p class="err">טוען...</p></div>
+</div></main>
+<script>
+const UNITS = { intro: ['מבוא להיסטוריה', '#5b6b8c'], sci: ['המהפכה המדעית והנאורות', '#2f7a6d'], usa: ['המהפכה האמריקנית', '#b2452f'], fr: ['המהפכה הצרפתית ונפוליאון', '#3d4fa3'], ind: ['המהפכה התעשייתית', '#7a5b2e'], imp: ['אימפריאליזם', '#a06a12'], ww1: ['מלחמת העולם הראשונה', '#4b5d3a'] };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+let F = [], cur = new URLSearchParams(location.search).get('u') || 'all';
+// Each unit's figures open with the unit (files of future units are released on their date)
+Promise.all(Object.keys(UNITS).map(u => fetch('f-' + u + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null))).then(ds => {
+  F = ds.filter(Boolean).flatMap(d => d.figures); if (!F.length) throw 0;
+  if (cur !== 'all' && !F.some(f => f.unit === cur)) cur = 'all';
+  const used = Object.keys(UNITS).filter(u => F.some(f => f.unit === u));
+  $('#chips').innerHTML = `<button data-g="all">הכול</button>` + used.map(u => `<button data-g="${u}" style="--c:${UNITS[u][1]}">${UNITS[u][0]}</button>`).join('');
+  $('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.g; history.replaceState(null, '', cur === 'all' ? './' : '?u=' + cur); draw(); } };
+  $('#q').oninput = draw; draw();
+  const id = location.hash.slice(1); if (id) { const el = document.getElementById('f-' + id); if (el) { el.open = true; el.scrollIntoView(); } }
+}).catch(() => $('#list').innerHTML = '<p class="err">לא הצלחנו לטעון. נסו לרענן</p>');
+function draw() {
+  const q = $('#q').value.trim();
+  document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === cur));
+  let n = 0;
+  $('#list').innerHTML = Object.keys(UNITS).filter(u => cur === 'all' || u === cur).map(u => {
+    const fs = F.filter(f => f.unit === u && (!q || JSON.stringify(f).includes(q)));
+    n += fs.length; if (!fs.length) return '';
+    return `<section class="grp" style="--c:${UNITS[u][1]}"><h2>${UNITS[u][0]}</h2><div class="fgrid">` + fs.map(f => `
+     <details class="fig" id="f-${esc(f.id)}"${q && fs.length < 3 ? ' open' : ''}><summary><span class="ic" aria-hidden="true">${esc(f.icon || '👤')}</span><span>
+      <h3>${esc(f.name)}</h3>${f.years ? `<div class="yr">${esc(f.years)}</div>` : ''}<div class="rl">${esc(f.role)}</div></span></summary>
+      <div class="body"><p style="margin:0 0 6px">${rich(f.sum)}</p>
+       ${(f.ideas || []).length ? `<ul>${f.ideas.map(i => `<li>${rich(i)}</li>`).join('')}</ul>` : ''}
+       ${f.quote ? `<blockquote>"${esc(f.quote)}"${f.quoteBy ? `<cite>${esc(f.quoteBy)}</cite>` : ''}</blockquote>` : ''}
+       ${f.link ? `<p style="margin:0 0 10px"><b>קשר:</b> ${rich(f.link)}</p>` : ''}
+       ${f.remember ? `<div class="rem">לזכור: ${rich(f.remember)}</div>` : ''}</div></details>`).join('') + `</div></section>`;
+  }).join('') || '<p class="err">לא נמצאה דמות כזאת</p>';
+  $('#cnt').textContent = `${n} דמויות`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מושגים: היסטוריה ט'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="study.css?v=3">
+</head>
+<body>
+<div class="top"><div class="wrap"><b>היסטוריה ט'</b><nav class="sub" aria-label="חומרי לימוד"><a href="../reading/">קריאה</a><a href="./" aria-current="page">מושגים</a><a href="../figures/">דמויות</a><a href="skills.html">מיומנויות</a></nav><a class="home" href="../">לאתר</a></div></div>
+<main><div class="wrap">
+ <div class="hero"><h1>מושגים</h1><p>כל המושגים שלמדנו, עם הסבר ודוגמה. מתחילים במושגי היסוד של חוקר ההיסטוריה, וממשיכים לפי הפרקים</p></div>
+ <div class="tools"><input type="search" id="q" placeholder="חיפוש מושג..." aria-label="חיפוש מושג"><span id="cnt" class="cnt"></span></div>
+ <nav class="chips" id="chips" aria-label="פרקים"></nav>
+ <div id="list"><p class="err">טוען...</p></div>
+</div></main>
+<script>
+const COLORS = { method: '#1d2852', intro: '#5b6b8c', sci: '#2f7a6d', usa: '#b2452f', fr: '#3d4fa3', ind: '#7a5b2e', imp: '#a06a12', ww1: '#4b5d3a' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const br = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+let G = [], cur = new URLSearchParams(location.search).get('g') || 'all';
+// Each unit's concepts open with the unit (files of future units are released on their date)
+const GIDS = ['method', 'sci', 'usa', 'fr', 'ind', 'imp', 'ww1'];
+Promise.all(GIDS.map(g => fetch('c-' + g + '.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null))).then(gs => {
+  G = gs.filter(Boolean); if (!G.length) throw 0;
+  if (cur !== 'all' && !G.some(g => g.id === cur)) cur = 'all';
+  $('#chips').innerHTML = `<button data-g="all">הכול</button>` + G.map(g => `<button data-g="${g.id}" style="--c:${COLORS[g.id] || '#1d2852'}">${esc(g.name)}</button>`).join('');
+  $('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.g; history.replaceState(null, '', cur === 'all' ? './' : '?g=' + cur); draw(); } };
+  $('#q').oninput = draw; draw();
+}).catch(() => $('#list').innerHTML = '<p class="err">לא הצלחנו לטעון. נסו לרענן</p>');
+function draw() {
+  const q = $('#q').value.trim();
+  document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === cur));
+  let n = 0;
+  $('#list').innerHTML = G.filter(g => cur === 'all' || g.id === cur).map(g => {
+    const items = g.items.filter(i => !q || (i.t + ' ' + i.d + ' ' + (i.more || '')).includes(q));
+    n += items.length;
+    if (!items.length) return '';
+    return `<section class="grp" style="--c:${COLORS[g.id] || '#1d2852'}"><h2>${esc(g.name)}</h2>` + items.map(i =>
+      `<details class="term"${q ? ' open' : ''}><summary><b>${esc(i.t)}</b><span>${br(i.d)}</span></summary>
+       ${i.more ? `<div class="more">${br(i.more)}</div>` : ''}${i.ex ? `<div class="ex"><b>דוגמה:</b> ${br(i.ex)}</div>` : ''}</details>`).join('') + `</section>`;
+  }).join('') || '<p class="err">לא נמצא מושג כזה</p>';
+  $('#cnt').textContent = `${n} מושגים`;
+}
+</script>
+</body>
+</html>

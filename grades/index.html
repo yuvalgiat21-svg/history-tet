@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>הציונים שלי: היסטוריה ט'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../concepts/study.css?v=2">
+<style>
+.login{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:460px;margin:0 auto;text-align:center}
+.login input{font:700 22px Heebo,sans-serif;letter-spacing:4px;text-align:center;width:100%;max-width:260px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit;text-transform:uppercase;margin:10px 0}
+.msg{color:#a8322a;font-weight:700;min-height:1.6em}
+.big{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.big div{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.big b{display:block;font:900 40px Heebo,sans-serif;line-height:1.1}
+.big span{color:var(--mute);font-size:15px}
+.big .sim b{color:#2f7a6d}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:16px}
+th,td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-family:Heebo,sans-serif;font-size:14px}
+td.n{font-weight:700}
+td input{width:76px;font:700 16px Assistant,sans-serif;padding:5px 8px;border-radius:8px;border:1px dashed #2f7a6d;background:color-mix(in srgb,#2f7a6d 8%,var(--card));color:inherit}
+.tag{font-size:12.5px;color:var(--mute)}
+.note{color:var(--mute);font-size:15px;margin:10px 2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.btn2{all:unset;cursor:pointer;font:700 14px Heebo,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><b>היסטוריה ט'</b><span style="font:800 16px Heebo,sans-serif">הציונים שלי</span><a class="home" href="../">לאתר</a></div></div>
+<main><div class="wrap" id="app"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({ databaseURL: 'https://civics-hub-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'civics-hub' });
+const db = firebase.database();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const app = $('#app');
+async function hash(code) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ht2027|' + code.trim().toUpperCase()));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function login(err) {
+  app.innerHTML = `<div class="login"><h1 style="font-size:26px">הציונים שלי</h1>
+   <p style="color:var(--mute);margin:6px 0 0">הקלידו את הקוד האישי שקיבלתם מהמורה. רק אתם רואים את הציונים שלכם</p>
+   <form id="f"><input id="code" autocomplete="off" maxlength="12" aria-label="קוד אישי" placeholder="קוד"><br>
+   <button class="btn" type="submit">כניסה</button></form><p class="msg">${esc(err || '')}</p>
+   <p class="note">שומרים על הקוד בסוד ולא מעבירים לחברים</p></div>`;
+  $('#f').onsubmit = async e => { e.preventDefault(); const c = $('#code').value; if (c.trim().length < 6) return login('הקוד קצר מדי'); open(c); };
+  $('#code').focus();
+}
+async function open(code) {
+  app.innerHTML = '<p class="err">טוען...</p>';
+  try {
+    const s = await db.ref('ht2027g/' + await hash(code)).get();
+    if (!s.exists()) return login('הקוד לא נמצא. בדקו שהקלדתם נכון');
+    sessionStorage.setItem('gcode', code);
+    show(s.val());
+  } catch (e) { login('לא הצלחנו להתחבר. נסו שוב'); }
+}
+let D;
+function show(d) {
+  D = d; const items = d.items || [];
+  app.innerHTML = `<div class="row"><h1 style="font-size:clamp(22px,4vw,30px)">שלום ${esc(d.name || '')}</h1><button class="btn2" id="out">יציאה</button></div>
+  <div class="big"><div><span>הציון שלך עד עכשיו</span><b id="cur">-</b><span id="curn"></span></div>
+  <div class="sim"><span>ציון מחצית צפוי (סימולטור)</span><b id="sim">-</b><span>לפי הציונים שתכניסו בשדות הירוקים</span></div></div>
+  <table><thead><tr><th>מטלה</th><th>משקל</th><th>ציון</th></tr></thead><tbody>
+  <tr><td class="n">תלמידאות<div class="tag">נוכחות, השתתפות, הכנת שיעורי בית</div></td><td>30%</td><td>${cell('tal', d.tal)}</td></tr>
+  ${items.map((it, i) => `<tr><td class="n">${esc(it.n)}${it.d ? `<div class="tag">${esc(it.d)}</div>` : ''}</td><td>${wTxt(it)}</td><td>${cell(i, it.g)}</td></tr>`).join('')}
+  </tbody></table>
+  <p class="note">תלמידאות 30% מהציון, וכל שאר המטלות יחד 70%, לפי המשקלות בסמארט סקול. בשדות הירוקים אפשר להקליד ציון שאתם מצפים לקבל ולראות איך הוא ישפיע. הסימולטור הוא הערכה בלבד, הציון הקובע הוא של המורה${d.upd ? `. עודכן: ${esc(d.upd)}` : ''}</p>`;
+  $('#out').onclick = () => { sessionStorage.removeItem('gcode'); login(); };
+  app.querySelectorAll('input[data-k]').forEach(x => x.oninput = calc);
+  calc();
+}
+const wsum = () => (D.items || []).reduce((s, it) => s + (+it.w || 1), 0);
+const wTxt = it => { const t = wsum(); return t ? Math.round(70 * (+it.w || 1) / t * 10) / 10 + '%' : ''; };
+const cell = (k, g) => g === null || g === undefined || g === '' ? `<input data-k="${k}" type="number" min="0" max="100" inputmode="numeric" placeholder="?" aria-label="ציון משוער">` : `<b>${esc(g)}</b>`;
+function grade(items, tal) {
+  let s = 0, w = 0;
+  items.forEach(it => { if (it.g !== null && it.g !== undefined && it.g !== '') { s += +it.g * (+it.w || 1); w += (+it.w || 1); } });
+  const task = w ? s / w : null;
+  if (task === null && tal == null) return null;
+  if (task === null) return tal; if (tal == null || tal === '') return task;
+  return 0.3 * tal + 0.7 * task;
+}
+function calc() {
+  const items = D.items || [];
+  const cur = grade(items, D.tal);
+  $('#cur').textContent = cur == null ? '-' : Math.round(cur);
+  const done = items.filter(it => it.g !== null && it.g !== undefined && it.g !== '').length;
+  $('#curn').textContent = `${done} מתוך ${items.length} מטלות נבדקו`;
+  const v = k => { const x = app.querySelector(`input[data-k="${k}"]`); return x && x.value !== '' ? Math.max(0, Math.min(100, +x.value)) : null; };
+  const simItems = items.map((it, i) => ({ ...it, g: it.g ?? v(i) }));
+  const sim = grade(simItems, D.tal ?? v('tal'));
+  $('#sim').textContent = sim == null ? '-' : Math.round(sim);
+}
+const saved = sessionStorage.getItem('gcode');
+saved ? open(saved) : login();
+</script>
+</body>
+</html>

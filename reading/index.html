@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חומר קריאה: היסטוריה ט'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f1ea,#111319);--card:light-dark(#fff,#1a1d27);--ink:light-dark(#1b1c22,#ecebe6);--mute:light-dark(#62657a,#a2a5b4);
+ --line:light-dark(#e2ddd0,#2a2e3c);--soft:light-dark(#ece7da,#232735);--navy:#1d2852;--c:#3f6b8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Heebo,Arial,sans-serif;font-weight:800;line-height:1.25;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.top a{color:#dfe4f8;font-size:14px;font-weight:700;text-decoration:none;border:1px solid #ffffff40;border-radius:999px;padding:7px 14px}
+.top b{font-family:Heebo,sans-serif;font-size:17px}
+.top .sub{display:flex;gap:4px;background:#ffffff14;padding:4px;border-radius:999px}
+.top .sub a{border:0;padding:6px 14px;white-space:nowrap;font-size:15px}
+.top .sub a[aria-current=page]{background:#fff;color:var(--navy)}
+@media(max-width:600px){.top b{display:none}.top .sub{flex:1}.top .sub a{flex:1;text-align:center;padding:6px 4px;font-size:13.5px}}
+main{padding:22px 0 70px}
+.hero{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:18px 20px;margin-bottom:18px}
+.hero h1{font-size:clamp(24px,4vw,32px)}
+.hero p{margin:6px 0 0;color:var(--mute)}
+.book{margin:22px 0 10px;font-size:15px;color:var(--mute);font-weight:700}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.unit{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--uc);border-radius:14px;padding:14px 16px}
+.unit h3{font-size:19px}
+.unit span{color:var(--mute);font-size:15px}
+.unit.soon{opacity:.6}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.chips a{text-decoration:none;font:700 15px Heebo,sans-serif;padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.chips a[aria-current=true]{background:var(--c);border-color:var(--c);color:#fff}
+.read{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px clamp(16px,4vw,34px)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.meta span{background:var(--soft);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+.read h2{font-size:clamp(24px,3.6vw,30px);margin-bottom:6px}
+.read h2 small{display:block;color:var(--c);font-size:16px;margin-bottom:4px}
+.intro{color:var(--mute);margin:0 0 6px}
+.read h3{font-size:21px;margin:26px 0 6px;color:light-dark(var(--c),#cfe0ff)}
+.read p{margin:0 0 12px}
+.read ul{margin:0 0 12px;padding-inline-start:22px}
+.time{list-style:none;padding:0!important;border-inline-start:3px solid var(--c);margin:8px 0 16px!important}
+.time li{padding:4px 14px;position:relative}
+.time li b{font-family:Heebo,sans-serif;color:var(--c);margin-inline-end:8px}
+blockquote{margin:12px 0 16px;padding:12px 16px;background:var(--soft);border-radius:12px;border-inline-start:4px solid var(--c)}
+blockquote cite{display:block;font-style:normal;color:var(--mute);font-size:14px;margin-top:6px}
+.box{background:color-mix(in srgb,var(--c) 9%,var(--card));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));border-radius:12px;padding:12px 16px;margin:12px 0 16px}
+.box h4{font-size:16px;margin-bottom:4px}
+.terms,.qs{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.terms h3,.qs h3{margin-top:0}
+dl{margin:0;display:grid;gap:8px}
+dt{font-family:Heebo,sans-serif;font-weight:800}
+dd{margin:0 0 4px;color:light-dark(#33364a,#c9cad3)}
+.qs ol{padding-inline-start:22px;margin:0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:999px;background:var(--c);color:#fff;text-decoration:none;font:800 16px Heebo,sans-serif}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.err{text-align:center;color:var(--mute);padding:40px 0}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:10px 16px 30px}
+@media print{.top,.chips,.nav,footer{display:none}body{background:#fff}.read{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><b>היסטוריה ט'</b><nav class="sub" aria-label="חומרי לימוד"><a href="./" aria-current="page">קריאה</a><a href="../concepts/">מושגים</a><a href="../figures/">דמויות</a><a href="../concepts/skills.html">מיומנויות</a></nav><a href="../">לאתר</a></div></div>
+<main><div class="wrap" id="app"><p class="err">טוען...</p></div></main>
+<footer>עמודי הקריאה נכתבו לפי ספרי הלימוד, לשימוש תלמידי ט1 ו-ט8 בלבד</footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const fmt = d => { const [y, m, dd] = d.split('-'); return `${+dd}.${+m}`; };
+const app = $('#app');
+let M = null;
+
+async function route() {
+  if (!M) {
+    M = await fetch('units.json', { cache: 'no-cache' }).then(r => r.json());
+    // a unit's readings open with the unit: its file is released on the unit's start date
+    await Promise.all(M.units.filter(u => u.ready).map(async u => { u.ready = await fetch(u.id + '.json', { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok).catch(() => false); }));
+  }
+  const q = new URLSearchParams(location.search), u = q.get('u'), r = +(q.get('r') || 1);
+  const unit = M.units.find(x => x.id === u && x.ready);
+  if (!unit) return home();
+  const D = await fetch(u + '.json', { cache: 'no-cache' }).then(x => x.json());
+  document.documentElement.style.setProperty('--c', unit.color);
+  const R = D.readings.find(x => x.n === r) || D.readings[0];
+  document.title = `קריאה ${R.n}: ${R.title}`;
+  app.innerHTML = `<div class="hero"><h1>${esc(D.title)}</h1><p>לפי הספר "${esc(D.book)}", ${esc(D.pages)}. בחרו את מספר הקריאה שהמורה ביקש</p></div>
+  <nav class="chips" aria-label="קריאות">${D.readings.map(x => `<a href="?u=${u}&r=${x.n}" ${x.n === R.n ? 'aria-current="true"' : ''}>קריאה ${x.n}</a>`).join('')}</nav>
+  <article class="read">
+   <div class="meta"><span>${esc(R.pages)}</span>${R.lesson ? `<span>לשיעור ${fmt(R.lesson)}</span>` : ''}</div>
+   <h2><small>קריאה ${R.n}</small>${esc(R.title)}</h2>
+   ${R.intro ? `<p class="intro">${rich(R.intro)}</p>` : ''}
+   ${R.blocks.map(block).join('')}
+   ${(R.terms || []).length ? `<section class="terms"><h3>מושגים</h3><dl>${R.terms.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${rich(d)}</dd>`).join('')}</dl></section>` : ''}
+   ${(R.questions || []).length ? `<section class="qs"><h3>שאלות לבדיקה עצמית</h3><ol>${R.questions.map(x => `<li>${rich(x)}</li>`).join('')}</ol></section>` : ''}
+  </article>
+  <div class="nav">${prev(D, R, u)}${next(D, R, u)}</div>`;
+  window.scrollTo(0, 0);
+}
+const prev = (D, R, u) => { const i = D.readings.indexOf(R); return i > 0 ? `<a class="btn alt" href="?u=${u}&r=${D.readings[i - 1].n}">→ קריאה ${D.readings[i - 1].n}</a>` : '<span></span>'; };
+const next = (D, R, u) => { const i = D.readings.indexOf(R); return i < D.readings.length - 1 ? `<a class="btn" href="?u=${u}&r=${D.readings[i + 1].n}">קריאה ${D.readings[i + 1].n} ←</a>` : '<span></span>'; };
+function block(b) {
+  switch (b.t) {
+    case 'h': return `<h3>${esc(b.x)}</h3>`;
+    case 'p': return `<p>${rich(b.x)}</p>`;
+    case 'list': return `<ul>${b.x.map(i => `<li>${rich(i)}</li>`).join('')}</ul>`;
+    case 'time': return `<ul class="time">${b.x.map(([d, e]) => `<li><b>${esc(d)}</b>${rich(e)}</li>`).join('')}</ul>`;
+    case 'src': return `<blockquote>${rich(b.x)}${b.by ? `<cite>${esc(b.by)}</cite>` : ''}</blockquote>`;
+    case 'box': return `<div class="box">${b.h ? `<h4>${esc(b.h)}</h4>` : ''}${rich(b.x)}</div>`;
+    default: return '';
+  }
+}
+function home() {
+  document.documentElement.style.setProperty('--c', '#1d2852');
+  const books = [...new Set(M.units.map(u => u.book))];
+  app.innerHTML = `<div class="hero"><h1>חומר קריאה</h1><p>עמודי קריאה לפי ספרי הלימוד, ממוספרים לפי סדר השיעורים. כשהמורה מבקש "קריאה 2", זה המקום</p></div>` +
+    books.map(b => `<h2 class="book">${esc(b)}</h2><div class="units">` + M.units.filter(u => u.book === b).map(u => u.ready
+      ? `<a class="unit" style="--uc:${u.color}" href="?u=${u.id}"><h3>${esc(u.name)}</h3><span>${esc(u.note || '')}</span></a>`
+      : `<div class="unit soon" style="--uc:${u.color}"><h3>${esc(u.name)}</h3><span>ייפתח עם תחילת הפרק</span></div>`).join('') + `</div>`).join('');
+  document.title = 'חומר קריאה: היסטוריה ט\'';
+}
+route().catch(() => app.innerHTML = '<p class="err">לא הצלחנו לטעון את חומר הקריאה. נסו לרענן את הדף</p>');
+</script>
+</body>
+</html>

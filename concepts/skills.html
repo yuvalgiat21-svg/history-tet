@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מיומנויות: היסטוריה ט'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="study.css?v=3">
+</head>
+<body>
+<div class="top"><div class="wrap"><b>היסטוריה ט'</b><nav class="sub" aria-label="חומרי לימוד"><a href="../reading/">קריאה</a><a href="./">מושגים</a><a href="../figures/">דמויות</a><a href="skills.html" aria-current="page">מיומנויות</a></nav><a class="home" href="../">לאתר</a></div></div>
+<main><div class="wrap">
+ <div class="hero"><h1>מיומנויות</h1><p>המיומנויות שנדרשות בבחנים ובמטלות: מה עושים, צעד אחר צעד, ואיך נראית תשובה טובה. בחרו מיומנות</p></div>
+ <div class="sgrid" id="grid"><p class="err">טוען...</p></div>
+ <div id="one"></div>
+</div></main>
+<script>
+const UNITS = { intro: ['מבוא', '#5b6b8c'], sci: ['נאורות', '#2f7a6d'], usa: ['המהפכה האמריקנית', '#b2452f'], fr: ['המהפכה הצרפתית', '#3d4fa3'], ind: ['המהפכה התעשייתית', '#7a5b2e'], imp: ['אימפריאליזם', '#a06a12'], ww1: ['מלחמת העולם הראשונה', '#4b5d3a'] };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const br = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+let S = [];
+fetch('skills.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+  S = d.skills;
+  $('#grid').innerHTML = S.map(s => `<button class="scard" data-id="${esc(s.id)}"><i aria-hidden="true">${esc(s.icon || '•')}</i><span><h3>${esc(s.name)}</h3><p>${esc(s.why)}</p></span></button>`).join('');
+  $('#grid').onclick = e => { const b = e.target.closest('.scard'); if (b) show(b.dataset.id, true); };
+  const id = location.hash.slice(1); if (id) show(decodeURIComponent(id), false);
+}).catch(() => $('#grid').innerHTML = '<p class="err">לא הצלחנו לטעון. נסו לרענן</p>');
+function show(id, scroll) {
+  const s = S.find(x => x.id === id); if (!s) return;
+  history.replaceState(null, '', '#' + id);
+  document.querySelectorAll('.scard').forEach(b => b.setAttribute('aria-current', b.dataset.id === id));
+  $('#one').innerHTML = `<article class="skill" id="sk"><h2>${esc(s.icon || '')} ${esc(s.name)}</h2><p class="why">${br(s.why)}</p>
+   <h3>איך עושים את זה</h3><ol>${(s.steps || []).map(x => `<li>${br(x)}</li>`).join('')}</ol>
+   ${(s.words || []).length ? `<h3>ניסוחים שעוזרים בכתיבה</h3><ul class="words">${s.words.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+   ${(s.mistakes || []).length ? `<h3>טעויות נפוצות</h3><ul class="bad">${s.mistakes.map(x => `<li>${br(x)}</li>`).join('')}</ul>` : ''}
+   ${s.model ? `<h3>תרגול לדוגמה</h3><div class="model"><b>המשימה:</b> ${br(s.model.task)}<br><button class="btn" id="showAns">הצגת תשובה לדוגמה</button><div class="ans" hidden><b>תשובה לדוגמה:</b><br>${br(s.model.answer)}</div></div>` : ''}
+   ${(s.units || []).length ? `<div class="tags">${s.units.filter(u => UNITS[u]).map(u => `<span style="background:${UNITS[u][1]}">${UNITS[u][0]}</span>`).join('')}</div>` : ''}
+  </article>`;
+  const b = $('#showAns'); if (b) b.onclick = () => { b.nextElementSibling.hidden = false; b.remove(); };
+  if (scroll) $('#sk').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
