@@ -202,8 +202,12 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab
 // ---------- data ----------
 fetch('topics.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(t => { S.topics = t; renderAll(); }).catch(() => { document.querySelector('main, body').insertAdjacentHTML('afterbegin', '<p style="padding:16px;font-weight:700">העבודה הקבוצתית תיפתח בשיעור שבו המורה יציג אותה</p>'); });
 db.ref('.info/connected').on('value', s => { $('#conn').textContent = s.val() ? '' : 'מתחבר...'; });
-db.ref(ROOT + '/regs').on('value', s => { S.regs = s.val() || {}; renderAll(); });
-db.ref(ROOT + '/subs').on('value', s => { S.subs = s.val() || {}; renderAll(); });
+// data written by anyone: keep only well-formed entries (names = list of short strings, links = Google Docs/Drive only)
+const cleanRegs = v => { const o = {}; for (const [c, t] of Object.entries(v || {})) { o[c] = {}; for (const [id, r] of Object.entries(t || {})) { const n = r && (Array.isArray(r.names) ? r.names : Object.values(r.names || {})).filter(x => typeof x === 'string').map(x => x.slice(0, 60)); if (n && n.length) o[c][id] = { ...r, names: n }; } } return o; };
+const okUrl = u => typeof u === 'string' && /^https:\/\/(docs|drive)\.google\.com\//.test(u);
+const cleanSubs = v => { const o = {}; for (const [c, t] of Object.entries(v || {})) { o[c] = {}; for (const [id, r] of Object.entries(t || {})) if (r && okUrl(r.url)) o[c][id] = r; } return o; };
+db.ref(ROOT + '/regs').on('value', s => { S.regs = cleanRegs(s.val()); renderAll(); });
+db.ref(ROOT + '/subs').on('value', s => { S.subs = cleanSubs(s.val()); renderAll(); });
 db.ref(ROOT + '/sched').on('value', s => { S.sched = s.val() || {}; renderAll(); });
 
 const reg = id => (S.regs[S.cls] || {})[id];
@@ -330,7 +334,7 @@ $('#tLink').onclick = async e => {
     const s = await db.ref(`${TROOT}/${S.teacher}`).once('value');
     S.tdata = s.val() || {}; localStorage.setItem('ww1tk', S.teacher);
     db.ref(`${TROOT}/${S.teacher}`).on('value', x => { S.tdata = x.val() || {}; if (S.tOpen) renderTeacher(); });
-    db.ref(`${ROOT}/fb`).on('value', x => { S.fb = x.val() || {}; if (S.tOpen) renderTeacher(); });
+    db.ref(`${ROOT}/fb`).on('value', x => { S.fb = x.val() || {}; for (const t of Object.values(S.fb)) for (const g of Object.values(t || {})) for (const [k, f] of Object.entries(g || {})) { if (!f || typeof f !== 'object') { delete g[k]; continue; } f.sc = (Array.isArray(f.sc) ? f.sc : []).map(Number).filter(n => n >= 1 && n <= 5); f.good = String(f.good ?? '').slice(0, 400); f.better = String(f.better ?? '').slice(0, 400); } if (S.tOpen) renderTeacher(); });
     S.tOpen = true;
     if (!document.querySelector('.tabs [data-tab=teacher]')) {
       const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.dataset.tab = 'teacher'; b.textContent = 'מורה';
@@ -387,7 +391,7 @@ function renderTeacher() {
   document.querySelectorAll('[data-fbv]').forEach(b => b.onclick = () => {
     const l = Object.values(fb[b.dataset.fbv] || {});
     $('#dTitle').textContent = 'משוב עמיתים: ' + topic(b.dataset.fbv).title;
-    $('#dBody').innerHTML = l.map(x => `<div class="card">${x.sc.join(' / ')}<br><b>טוב:</b> ${esc(x.good)}<br><b>לשפר:</b> ${esc(x.better)}</div>`).join('');
+    $('#dBody').innerHTML = l.map(x => `<div class="card">${esc((Array.isArray(x.sc) ? x.sc : []).map(Number).join(' / '))}<br><b>טוב:</b> ${esc(x.good)}<br><b>לשפר:</b> ${esc(x.better)}</div>`).join('');
     $('#dlg').showModal();
   });
   $('#mBtn').onclick = async () => {
@@ -402,7 +406,7 @@ function renderTeacher() {
   $('#csvBtn').onclick = () => {
     const rows = [['כיתה', 'נושא', 'שם הנושא', 'תלמידים', 'קישור הגשה', 'ציון עבודה', 'ציון פרזנטציה', 'ממוצע משוב עמיתים']];
     regs.forEach(([id, r]) => rows.push([S.cls, id, topic(id)?.title, r.names.join(' + '), sub(id)?.url || '', g[id]?.work ?? '', g[id]?.pres ?? '', avg(id)]));
-    const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `מטלות-חקר-${S.cls}.csv`; a.click();
   };
 }
