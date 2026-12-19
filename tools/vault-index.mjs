@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { decryptData, encryptData } from '../shared.js';
 const pw = (await readFile(process.env.USERPROFILE + '/.history-tet/key', 'utf8')).replace(/^﻿/, '').trim();
 const idx = {}, man = [];
-for (const f of (await readdir('vault')).filter(f => f.endsWith('.enc'))) {
+for (const f of (await readdir('vault')).filter(f => f.endsWith('.enc') && f !== 'manifest.enc')) {
   const it = await decryptData(JSON.parse(await readFile('vault/' + f, 'utf8')), pw);
   idx[createHash('sha256').update(it.path).digest('hex')] = f;
   man.push({ path: it.path, open: it.open });

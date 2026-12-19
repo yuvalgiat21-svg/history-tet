@@ -26,7 +26,7 @@ else { await writeFile('public.json', out); console.log(`public.json updated for
 
 // Vault: files locked until their open date (see tools/vault.mjs). Release the ones whose date has come.
 let vault = [];
-try { vault = (await readdir('vault')).filter(f => f.endsWith('.enc')); } catch {}
+try { vault = (await readdir('vault')).filter(f => f.endsWith('.enc') && f !== 'manifest.enc'); } catch {}
 let vidx = null; try { vidx = JSON.parse(await readFile('vault/index.json', 'utf8')); } catch {}
 for (const f of vault) {
   const box = JSON.parse(await readFile('vault/' + f, 'utf8'));
