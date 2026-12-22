@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs'; import { homedir } from 'node:os'; import { createECDH, randomBytes } from 'node:crypto';
+import webpush from 'web-push';
+import { decryptData } from '../../shared.js';
+import { seal, unseal, readDevices, okEndpoint } from '../../push/crypto.js';
+import { VAPID, BOX } from '../../push/config.js';
+import { audience, pending, deliver } from './send.mjs';
+const keys = await decryptData(JSON.parse(readFileSync('push/keys.enc', 'utf8')), readFileSync(homedir() + '/.history-tet/key', 'utf8').trim());
+assert.equal(keys.vapid.publicKey, VAPID);
+const e = createECDH('prime256v1'); e.generateKeys();
+const sub = n => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/' + n, keys: { p256dh: e.getPublicKey('base64url'), auth: randomBytes(16).toString('base64url') } });
+const row = async (c, s, ts) => ({ e: await seal({ c, s }, BOX), ts });
+const a = await row('ט1', sub('a'), 1); assert.equal((await unseal(a.e, keys.box)).c, 'ט1'); console.log('sealed row length', a.e.length);
+const rows = { 1: a, 2: await row('ט8', sub('a'), 2), 3: await row('ט1', sub('b'), 1), 4: await row('מורה', sub('t'), 1), 5: { e: 'junk', ts: 9 },
+  6: await row('ט1', { ...sub('x'), endpoint: 'https://evil.example/x' }, 1), 7: await row('admin', sub('y'), 1) };
+const d = await readDevices(rows, keys.box); assert.equal(d.length, 3);
+assert.deepEqual([audience(d, 'both').length, audience(d, 'ט1').length, audience(d, 'ט8').length, audience(d, 'me').length], [3, 2, 2, 1]);
+for (const [u, w] of [['https://web.push.apple.com/a', 1], ['https://updates.push.services.mozilla.com/a', 1], ['http://fcm.googleapis.com/a', 0], ['https://fcm.googleapis.com.evil.io/a', 0], ['https://evilpush.apple.com.x/', 0], ['https://127.0.0.1/', 0]]) assert.equal(okEndpoint(u), !!w, u);
+const now = Date.now(); assert.deepEqual(pending([{ id: 1, at: now }, { id: 2, at: now }, { id: 3, at: now - 9e6 }], { 1: {} }, now).map(m => m.id), [2]);
+const res = await deliver({ id: 'i', title: 't', body: 'b', url: './', to: 'both' }, d, async (s, p) => { webpush.generateRequestDetails(s, p, { vapidDetails: { subject: 'https://yuvalgiat21-svg.github.io/history-tet/', ...keys.vapid } }); if (s.endpoint.endsWith('/b')) throw 0; });
+assert.deepEqual([res.n, res.f], [2, 1]); console.log('all ok');

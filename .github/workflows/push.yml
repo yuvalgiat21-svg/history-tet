@@ -1,0 +1,38 @@
+name: push
+on:
+  push:
+    branches: [main]
+    paths: [push/outbox.enc]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: push
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          ref: main   # a waiting run must see the newest log, or it would send twice
+          sparse-checkout: |
+            push
+            tools/push
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: tools/push
+      - run: node tools/push/send.mjs
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+      - name: Save the result
+        run: |
+          git add push/log.enc 2>/dev/null || exit 0
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "history-site-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Message sent"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 3; done; exit 1

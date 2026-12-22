@@ -7,6 +7,7 @@
 <title>ניהול · היסטוריה ט'</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Heebo:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="push/apple-icon.png">
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#f7f4ec,#12141c);--card:light-dark(#fff,#1b1f2b);--ink:light-dark(#1c1d24,#ecebe6);--mute:light-dark(#5d6070,#a3a6b4);
@@ -86,6 +87,7 @@ details.unit>summary .d{font-size:14px;color:var(--mute);white-space:nowrap}
 
 <script type="module">
 import { encryptData, decryptData, utf8ToB64, b64ToUtf8, israelToday } from './shared.js';
+import { messages } from './push/admin.js';
 
 const OWNER = 'yuvalgiat21-svg', REPO = 'history-tet', FILE = 'data.enc';
 const app = document.getElementById('app');
@@ -102,6 +104,8 @@ async function api(path, opts = {}) {
     Authorization: `Bearer ${S.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
     ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
 }
+
+const MSG = messages({ S, api, esc });
 
 /* ---------- login ---------- */
 function viewLogin(err) {
@@ -412,7 +416,7 @@ function settingsHtml() {
 
 function viewEditor() {
   const d = S.data;
-  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['files', 'כל הקבצים'], ['codes', 'קודים'], ['set', 'הגדרות']];
+  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['files', 'כל הקבצים'], ['msg', 'הודעות לטלפון'], ['codes', 'קודים'], ['set', 'הגדרות']];
   app.innerHTML = `<div class="bar">
       <span id="st" class="st ${S.dirty ? 'dirty' : ''}">${S.dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור'}</span>
       <button class="btn ghost" data-act="preview">תצוגה מקדימה</button>
@@ -421,7 +425,7 @@ function viewEditor() {
     ${S.msg ? `<div class="msg ${S.msg.ok ? 'ok' : 'err'}">${esc(S.msg.text)}</div>` : ''}
     <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t}</button>`).join('')}</div>
     <div id="pane">${S.tab === 'units' ? d.units.map(unitHtml).join('') + btn('+ פרק חדש', 'push', 'units', 'sea', 'data-tpl="unit"')
-      : S.tab === 'cal' ? calendarHtml() : S.tab === 'files' ? filesHtml() : S.tab === 'codes' ? codesHtml() : settingsHtml()}</div>`;
+      : S.tab === 'cal' ? calendarHtml() : S.tab === 'files' ? filesHtml() : S.tab === 'codes' ? codesHtml() : S.tab === 'msg' ? MSG.html() : settingsHtml()}</div>`;
 }
 
 app.addEventListener('input', e => {
@@ -481,7 +485,7 @@ app.addEventListener('click', async e => {
     try { localStorage.removeItem('hp-preview'); } catch {}
     if (act === 'forget') store.del('hp-token');
     try { sessionStorage.removeItem('vpw'); } catch {}
-    S.dirty = false; S.data = null; S.codes = null; S.files = null; S.password = ''; S.msg = null; viewLogin();
+    S.dirty = false; S.data = null; S.codes = null; S.files = null; S.password = ''; S.msg = null; MSG.reset(); viewLogin();
   }
 });
 
