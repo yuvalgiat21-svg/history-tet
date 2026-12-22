@@ -1,11 +1,15 @@
 name: push
 on:
+  repository_dispatch:
+    types: [push-message]        # the teacher page asks for this right after publishing
+  schedule:
+    - cron: '*/10 * * * *'       # backup, GitHub often runs it late
   push:
     branches: [main]
-    paths: [push/outbox.enc]
+    paths: ['.github/workflows/push.yml', 'tools/push/**']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: push
   cancel-in-progress: false
@@ -16,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
-          ref: main   # a waiting run must see the newest log, or it would send twice
+          persist-credentials: false
           sparse-checkout: |
             push
             tools/push
@@ -28,11 +32,3 @@ jobs:
       - run: node tools/push/send.mjs
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
-      - name: Save the result
-        run: |
-          git add push/log.enc 2>/dev/null || exit 0
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "history-site-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Message sent"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 3; done; exit 1

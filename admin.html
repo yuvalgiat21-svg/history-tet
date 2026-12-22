@@ -105,7 +105,8 @@ async function api(path, opts = {}) {
     ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
 }
 
-const MSG = messages({ S, api, esc });
+const MSG = messages({ S, esc, store, dispatch: token => fetch(`https://api.github.com/repos/${OWNER}/${REPO}/dispatches`, { method: 'POST',
+  headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: '{"event_type":"push-message"}' }) });
 
 /* ---------- login ---------- */
 function viewLogin(err) {
@@ -315,7 +316,7 @@ function unitHtml(u, i) {
 function calendarHtml() {
   const d = S.data;
   const cal = d.__cal || { holidays: [], events: [] };
-  return `<div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">חגים וחופשות</h3>
+  return `<details class="card" style="margin-bottom:14px" ${S.holOpen ? 'open' : ''}><summary id="holSum" style="cursor:pointer;font:800 20px Heebo,sans-serif;min-height:32px">חגים, חופשות ואירועי בית ספר (${cal.holidays.length + cal.events.length})</summary>
     <p class="help">לוח החופשות של משרד החינוך לחטיבות הביניים. מופיע בגאנט כפס כחול וברשימת "מה לפנינו". יום אחד: משאירים את "עד" ריק.</p>
     ${cal.holidays.map((h, i) => `<div class="line5">${inp(`__cal.holidays.${i}.start`, 'מתאריך', { type: 'date' })}${inp(`__cal.holidays.${i}.end`, 'עד תאריך', { type: 'date' })}${inp(`__cal.holidays.${i}.name`, 'שם', { ph: 'שם החג או החופשה' })}
       ${btn('הסרה', 'del', `__cal.holidays.${i}`, 'sm del')}</div>`).join('')}
@@ -323,15 +324,15 @@ function calendarHtml() {
     <h4 class="sub">אירועי בית ספר</h4>
     ${cal.events.map((e, i) => `<div class="line4">${inp(`__cal.events.${i}.d`, '', { type: 'date' })}${inp(`__cal.events.${i}.t`, '', { ph: 'למשל: סיום שנת הלימודים' })}<span></span>
       ${btn('הסרה', 'del', `__cal.events.${i}`, 'sm del')}</div>`).join('')}
-    ${btn('+ אירוע', 'push', '__cal.events', 'sm ghost', 'data-tpl="event"')}</div>
+    ${btn('+ אירוע', 'push', '__cal.events', 'sm ghost', 'data-tpl="event"')}</details>
   <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">מועדים וימים בלי שיעור</h3><p class="help">למשל הזנת ציונים, או יום שבו אין שיעור היסטוריה. "עד" לא חובה.</p>
     ${(d.marks || []).map((m, i) => `<div class="line5">${inp(`marks.${i}.d`, 'מתאריך', { type: 'date' })}${inp(`marks.${i}.end`, 'עד תאריך', { type: 'date' })}${inp(`marks.${i}.t`, 'מה', { ph: 'למשל: אין שיעור – טיול שכבה' })}
       <select data-p="marks.${i}.k" aria-label="סוג"><option value="hol" ${m.k === 'hol' ? 'selected' : ''}>אין שיעור</option><option value="due" ${m.k === 'due' ? 'selected' : ''}>מועד</option></select>
       ${btn('הסרה', 'del', `marks.${i}`, 'sm del')}</div>`).join('')}
     ${btn('+ מועד', 'push', 'marks', 'sm ghost', 'data-tpl="mark"')}</div>
-  <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">הודעות לתלמידים</h3><p class="help">למשל שינוי בלוח. מופיעות ליד האירועים.</p>
-    ${(d.notes || []).map((n, i) => `<div class="lesson"><div class="row">${inp(`notes.${i}.title`, 'כותרת (מודגשת)')}<div class="f" style="align-self:end">${btn('מחיקת ההודעה', 'del', `notes.${i}`, 'sm del')}</div></div>${inp(`notes.${i}.text`, 'הטקסט', { area: 1 })}</div>`).join('')}
-    ${btn('+ הודעה', 'push', 'notes', 'sm ghost', 'data-tpl="note"')}</div>
+  <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">פתקים בלוח השנה</h3><p class="help">מופיעים רק בתוך האתר, ליד האירועים, ולא נשלחים לטלפון. <button type="button" class="btn sm ghost" data-tab="msg">לשליחת הודעה לתלמידים</button></p>
+    ${(d.notes || []).map((n, i) => `<div class="lesson"><div class="row">${inp(`notes.${i}.title`, 'כותרת (מודגשת)')}<div class="f" style="align-self:end">${btn('מחיקת הפתק', 'del', `notes.${i}`, 'sm del')}</div></div>${inp(`notes.${i}.text`, 'הטקסט', { area: 1 })}</div>`).join('')}
+    ${btn('+ פתק', 'push', 'notes', 'sm ghost', 'data-tpl="note"')}</div>
   <div class="card"><h3 style="font-size:20px">פסים נוספים בגאנט</h3><p class="help">פס בגאנט בלי פרק מאחוריו, למשל פרזנטציות תלמידים.</p>
     ${(d.extra || []).map((x, i) => `<div class="lesson"><div class="row" style="--c:3">${inp(`extra.${i}.name`, 'שם')}${inp(`extra.${i}.start`, 'מתחיל', { type: 'date' })}${inp(`extra.${i}.end`, 'נגמר', { type: 'date' })}</div>
       <div class="acts" style="margin-top:0;align-items:center"><input type="color" data-p="extra.${i}.color" value="${esc(x.color || '#8a3f75')}" aria-label="צבע">${btn('הסרה', 'del', `extra.${i}`, 'sm del')}</div></div>`).join('')}
@@ -416,18 +417,19 @@ function settingsHtml() {
 
 function viewEditor() {
   const d = S.data;
-  const tabs = [['units', 'פרקים ושיעורים'], ['cal', 'לוח והודעות'], ['files', 'כל הקבצים'], ['msg', 'הודעות לטלפון'], ['codes', 'קודים'], ['set', 'הגדרות']];
-  app.innerHTML = `<div class="bar">
+  const tabs = [['msg', '✉️ הודעות'], ['units', 'פרקים ושיעורים'], ['cal', 'לוח השנה'], ['files', 'כל הקבצים'], ['codes', 'קודים'], ['set', 'הגדרות']];
+  app.innerHTML = `${S.tab === 'msg' && !S.dirty ? '' : `<div class="bar">
       <span id="st" class="st ${S.dirty ? 'dirty' : ''}">${S.dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור'}</span>
       <button class="btn ghost" data-act="preview">תצוגה מקדימה</button>
-      <button class="btn pri" data-act="save">שמירה ופרסום</button></div>
-    ${S.viewOnly ? `<div class="msg ok">מצב צפייה: רואים את כל החומרים ואפשר לפתוח תצוגה מקדימה. שינויים לא יישמרו באתר בלי מפתח GitHub. את העדכונים אפשר פשוט לבקש מ-Claude.</div>` : ''}
+      <button class="btn pri" data-act="save">שמירה ופרסום</button></div>`}
+    ${S.viewOnly && S.tab !== 'msg' ? `<div class="msg ok">מצב צפייה: רואים את כל החומרים ואפשר לפתוח תצוגה מקדימה. שינויים לא יישמרו באתר בלי מפתח GitHub. את העדכונים אפשר פשוט לבקש מ-Claude.</div>` : ''}
     ${S.msg ? `<div class="msg ${S.msg.ok ? 'ok' : 'err'}">${esc(S.msg.text)}</div>` : ''}
     <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${t}</button>`).join('')}</div>
     <div id="pane">${S.tab === 'units' ? d.units.map(unitHtml).join('') + btn('+ פרק חדש', 'push', 'units', 'sea', 'data-tpl="unit"')
       : S.tab === 'cal' ? calendarHtml() : S.tab === 'files' ? filesHtml() : S.tab === 'codes' ? codesHtml() : S.tab === 'msg' ? MSG.html() : settingsHtml()}</div>`;
 }
 
+document.addEventListener('click', e => { if (e.target.id === 'holSum') S.holOpen = !e.target.parentElement.open; });
 app.addEventListener('input', e => {
   const t = e.target, p = t.dataset.p; if (!p) return;
   let v = t.value;

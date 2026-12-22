@@ -34,7 +34,7 @@ export async function readDevices(rows, privJwk) {
       const o = await unseal(r.e, privJwk), s = o.s;
       if (!CLASSES.includes(o.c) || !okEndpoint(s.endpoint) || !s.keys?.p256dh || !s.keys?.auth) continue;
       const old = m.get(s.endpoint);
-      if (!old || old.ts < r.ts) m.set(s.endpoint, { c: o.c, ts: r.ts, s: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } } });
+      if (!old || old.ts < r.ts) m.set(s.endpoint, { c: o.c, ts: r.ts, ...(o.i ? { i: o.i, k: o.k } : {}), s: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } } });
     } catch {}
   }
   return [...m.values()];

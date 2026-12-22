@@ -1,6 +1,7 @@
 // Turning notifications on for this device (used by the student site and by the teacher page).
 import { VAPID, BOX, DB } from './config.js';
 import { seal } from './crypto.js';
+import { me } from './me.js';
 const ROOT = new URL('../', import.meta.url).href;
 const ls = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 export const myClass = () => ls.get('ht-push-c');
@@ -18,10 +19,11 @@ async function register(cls) {
   await navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT });
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(VAPID) });
-  const mark = cls + '|' + sub.endpoint;
+  const who = cls === 'מורה' ? null : me(); if (who) cls = who.cls; // with a personal code, messages can also be sent to this student only
+  const mark = cls + '|' + (who ? who.i + '|' : '') + sub.endpoint;
   if (ls.get('ht-push-m') === mark) return;
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
-  const r = await fetch(`${DB}/${id}.json`, { method: 'PUT', body: JSON.stringify({ e: await seal({ c: cls, s: sub.toJSON() }, BOX), ts: { '.sv': 'timestamp' } }) });
+  const r = await fetch(`${DB}/${id}.json`, { method: 'PUT', body: JSON.stringify({ e: await seal({ c: cls, s: sub.toJSON(), ...(who ? { i: who.i, k: who.key } : {}) }, BOX), ts: { '.sv': 'timestamp' } }) });
   if (!r.ok) throw new Error('save ' + r.status);
   ls.set('ht-push-m', mark); ls.set('ht-push-c', cls);
 }

@@ -1,5 +1,7 @@
 // The students' "turn on notifications" strip and window.
 import { state, enable, disable, refresh, myClass, isIOS, standalone } from './client.js';
+import { me, signIn } from './me.js';
+import { inbox, seen } from './inbox.js';
 if (location.hash !== '#preview') start();
 function start() {
   const css = document.createElement('style');
@@ -17,28 +19,42 @@ function start() {
 .pcls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .pcls label{display:grid;place-items:center;min-height:58px;border:2px solid var(--line);border-radius:14px;font:800 21px Rubik,Heebo,sans-serif;cursor:pointer}
 .pcls input{position:absolute;opacity:0}.pcls label:has(:checked){border-color:var(--accent);background:var(--soft)}.pcls label:has(:focus-visible){outline:3px solid var(--accent)}
+a.pbtn{text-decoration:none;display:inline-flex;align-items:center}.pcode{font:700 22px Rubik,Heebo,sans-serif;letter-spacing:4px;text-align:center;text-transform:uppercase;width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);margin-bottom:14px}
 .pact{display:flex;gap:10px;flex-wrap:wrap}.perr{color:light-dark(#a8322a,#ffb4a5);font-weight:700;margin-top:12px!important}.perr:empty{display:none}`;
   document.head.append(css);
   const dlg = document.createElement('dialog'); dlg.className = 'pdlg'; dlg.setAttribute('aria-label', 'התראות לטלפון'); document.body.append(dlg);
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close(); });
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const X = (t = 'סגירה') => `<button type="button" class="pbtn q" data-x>${t}</button>`;
   const show = html => { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); };
-  function open() {
-    const s = state(), c = myClass();
+  function open(ev, noCode) {
+    const s = state(), c = myClass(), my = me();
     if (s === 'ios') return show(`<h2>🔔 התראות באייפון</h2><p>כדי לקבל התראות, קודם מוסיפים את האתר למסך הבית:</p>
       <ol><li>פותחים את האתר בספארי</li><li>לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה)</li><li>בוחרים "הוספה למסך הבית"</li><li>פותחים את האתר מהאייקון החדש ולוחצים שוב על "הפעלת התראות"</li></ol>
       <p>כבר הוספתם פעם? מחקו את האייקון הישן והוסיפו מחדש. צריך iOS 16.4 ומעלה</p><div class="pact">${X('הבנתי')}</div>`);
     if (s === 'none') return show(`<h2>🔔 התראות לטלפון</h2><p>הדפדפן הזה לא תומך בהתראות. פתחו את האתר בכרום ונסו שוב</p><div class="pact">${X()}</div>`);
     if (s === 'denied') return show(`<h2>🔕 ההתראות חסומות</h2><p>אפשר לשנות את זה בהגדרות של הטלפון או הדפדפן: מחפשים את האתר, נכנסים ל"התראות" ובוחרים "אישור". אחר כך פותחים את האתר מחדש</p><div class="pact">${X()}</div>`);
+    if (!my && noCode !== true) { // the code first: with it the teacher can also write to this student only, and see who read
+      show(`<h2>🔔 הודעות מהמורה</h2><p>נכנסים פעם אחת עם הקוד האישי שקיבלתם, זה שמשמש גם לציונים</p>
+        <form><input name="code" class="pcode" autocomplete="off" autocapitalize="characters" maxlength="12" aria-label="קוד אישי" placeholder="קוד" required>
+        <div class="pact"><button class="pbtn">המשך</button>${s === 'on' ? '<button type="button" class="pbtn q" data-off>כיבוי ההתראות</button>' : ''}${X()}</div><p class="perr" role="alert"></p><button type="button" class="plink" data-nocode>אין לי את הקוד</button></form>`);
+      const f = dlg.querySelector('form'), err = dlg.querySelector('.perr');
+      f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('.pbtn'); b.disabled = true; b.textContent = 'בודק...'; err.textContent = '';
+        const bad = await signIn(f.elements.code.value); if (bad) { err.textContent = bad; b.disabled = false; b.textContent = 'המשך'; return; }
+        await refresh(); paint(); open(); };
+      dlg.querySelector('[data-nocode]').onclick = () => open(null, true);
+      dlg.querySelector('[data-off]')?.addEventListener('click', async () => { try { await disable(); dlg.close(); paint(); } catch { err.textContent = 'הכיבוי לא הצליח. נסו שוב'; } });
+      return;
+    }
     show(`<h2>🔔 ${s === 'on' ? 'ההתראות פעילות' : 'התראות מהמורה'}</h2>
-      <p>${s === 'on' ? 'אפשר להחליף כיתה או לכבות את ההתראות במכשיר הזה' : 'תזכורות על מבחנים, מטלות וחומר חדש, ישר לטלפון. באיזו כיתה אתם?'}</p>
-      <form><div class="pcls">${['ט1', 'ט8'].map(k => `<label><input type="radio" name="c" value="${k}" ${c === k ? 'checked' : ''} required>${k}</label>`).join('')}</div>
-      <div class="pact"><button class="pbtn">${s === 'on' ? 'שמירה' : 'הפעלת התראות'}</button>${s === 'on' ? '<button type="button" class="pbtn q" data-off>כיבוי</button>' : ''}${X()}</div><p class="perr" role="alert"></p></form>`);
+      <p>${s === 'on' ? (my ? 'הודעות מהמורה יופיעו במכשיר הזה' : 'אפשר להחליף כיתה או לכבות את ההתראות במכשיר הזה') : my ? `שלום ${esc(my.name)}! לחצו על הכפתור ואשרו, וההודעות מהמורה יגיעו ישר לטלפון` : 'תזכורות על מבחנים, מטלות וחומר חדש, ישר לטלפון. באיזו כיתה אתם?'}</p>
+      <form>${my ? '' : `<div class="pcls">${['ט1', 'ט8'].map(k => `<label><input type="radio" name="c" value="${k}" ${c === k ? 'checked' : ''} required>${k}</label>`).join('')}</div>`}
+      <div class="pact">${s === 'on' && my ? '<a class="pbtn" href="messages/">להודעות</a>' : `<button class="pbtn">${s === 'on' ? 'שמירה' : 'הפעלת התראות'}</button>`}${s === 'on' ? '<button type="button" class="pbtn q" data-off>כיבוי</button>' : ''}${X()}</div><p class="perr" role="alert"></p></form>`);
     const f = dlg.querySelector('form'), err = dlg.querySelector('.perr');
     f.onsubmit = async e => {
       e.preventDefault(); const b = f.querySelector('.pbtn'); b.disabled = true; err.textContent = '';
       try {
-        if (await enable(f.elements.c.value)) { paint(); show(`<h2>✅ ההתראות הופעלו</h2><p>מעכשיו הודעות מהמורה יופיעו בטלפון, גם כשהאתר סגור</p><div class="pact">${X('מעולה')}</div>`); return; }
+        if (await enable(my ? my.cls : f.elements.c.value)) { paint(); show(`<h2>✅ ההתראות הופעלו</h2><p>מעכשיו הודעות מהמורה יופיעו בטלפון, גם כשהאתר סגור</p><div class="pact">${X('מעולה')}</div>`); return; }
         err.textContent = 'לא אישרתם התראות. לחצו שוב ובחרו "אישור"';
       } catch (x) { console.warn('push', x); err.textContent = 'ההפעלה לא הצליחה. נסו שוב בעוד רגע'; }
       b.disabled = false; if (state() === 'denied') open();
@@ -68,4 +84,10 @@ function start() {
   }
   addEventListener('appinstalled', () => { inst.hidden = link2.hidden = true; if (on.hidden) strip.hidden = true; });
   paint(); refresh();
+  // New messages waiting for the student who is signed in on this device
+  const my = me();
+  if (my) inbox(my).then(l => { const s = seen(my), n = l.filter(m => !s[m.id]).length; if (!n) return;
+    const d = document.createElement('div'); d.className = 'pstrip';
+    d.innerHTML = `<div role="status"><span>✉️ ${n === 1 ? 'יש הודעה חדשה מהמורה' : `יש ${n} הודעות חדשות מהמורה`}</span><a class="pbtn" href="messages/">לקריאה</a></div>`;
+    document.querySelector('header.top').after(d); }).catch(() => {});
 }
