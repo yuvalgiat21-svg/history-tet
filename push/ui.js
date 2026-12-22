@@ -1,12 +1,12 @@
 // The students' "turn on notifications" strip and window.
-import { state, enable, disable, refresh, myClass } from './client.js';
+import { state, enable, disable, refresh, myClass, isIOS, standalone } from './client.js';
 if (location.hash !== '#preview') start();
 function start() {
   const css = document.createElement('style');
   css.textContent = `
 .pstrip{max-width:1320px;margin:14px auto;padding:0 max(4vw,16px)}
 .pstrip>div{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
-.pstrip span{flex:1 1 200px;font-weight:600;line-height:1.4}
+.pstrip img{flex:none;border-radius:11px}.pstrip span{flex:1 1 200px;max-width:100%;font-weight:600;line-height:1.4}
 .pbtn{font:700 15px Rubik,Heebo,sans-serif;border:0;border-radius:999px;min-height:44px;padding:8px 18px;cursor:pointer;background:var(--accent);color:#fff}
 .pbtn.q{background:var(--soft);color:var(--ink)}
 .plink{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:12px 6px}
@@ -45,17 +45,27 @@ function start() {
     };
     dlg.querySelector('[data-off]')?.addEventListener('click', async () => { try { await disable(); dlg.close(); paint(); } catch { err.textContent = 'הכיבוי לא הצליח. נסו שוב'; } });
   }
+  // Adding the site's icon to the phone's home screen
+  async function install() {
+    const p = window.htInstall;
+    if (p) { window.htInstall = null; p.prompt(); await p.userChoice; return paint(); }
+    show(isIOS() ? `<h2>📲 האייקון במסך הבית</h2><ol><li>פותחים את האתר בספארי</li><li>לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה)</li><li>בוחרים "הוספה למסך הבית"</li></ol><div class="pact">${X('הבנתי')}</div>`
+      : `<h2>📲 האייקון במסך הבית</h2><ol><li>פותחים את האתר בכרום</li><li>לוחצים על שלוש הנקודות למעלה</li><li>בוחרים "הוספה למסך הבית" או "התקנה"</li></ol><div class="pact">${X('הבנתי')}</div>`);
+  }
   const strip = document.createElement('div'); strip.className = 'pstrip';
-  strip.innerHTML = `<div><span>🔔 רוצים לקבל תזכורות והודעות מהמורה לטלפון?</span><button type="button" class="pbtn">הפעלת התראות</button><button type="button" class="pbtn q">לא עכשיו</button></div>`;
-  const [on, no] = strip.querySelectorAll('button'); on.onclick = open;
+  strip.innerHTML = `<div><img src="push/icon-192.png" alt="" width="46" height="46"><span>היסטוריה ט' בטלפון שלכם: אייקון במסך הבית והודעות מהמורה</span><button type="button" class="pbtn">📲 הורדת האייקון</button><button type="button" class="pbtn">🔔 הפעלת התראות</button><button type="button" class="pbtn q">לא עכשיו</button></div>`;
+  const [inst, on, no] = strip.querySelectorAll('button'); inst.onclick = install; on.onclick = open;
   no.onclick = () => { try { localStorage.setItem('ht-push-no', Date.now()); } catch {} paint(); };
   document.querySelector('header.top').after(strip);
   const link = document.createElement('button'); link.type = 'button'; link.className = 'plink'; link.onclick = open;
-  document.querySelector('footer').append(document.createElement('br'), link);
+  const link2 = document.createElement('button'); link2.type = 'button'; link2.className = 'plink'; link2.onclick = install; link2.textContent = '📲 הורדת האייקון למסך הבית';
+  document.querySelector('footer').append(document.createElement('br'), link, link2);
   function paint() {
     const s = state(); let no = 0; try { no = +localStorage.getItem('ht-push-no') || 0; } catch {}
-    strip.hidden = !(s === 'off' || s === 'ios') || Date.now() - no < 14 * 864e5;
+    on.hidden = !(s === 'off' || s === 'ios'); inst.hidden = link2.hidden = standalone();
+    strip.hidden = (on.hidden && inst.hidden) || Date.now() - no < 14 * 864e5;
     link.textContent = s === 'on' ? '🔔 ההתראות פעילות' : '🔔 הפעלת התראות לטלפון';
   }
+  addEventListener('appinstalled', () => { inst.hidden = link2.hidden = true; if (on.hidden) strip.hidden = true; });
   paint(); refresh();
 }
