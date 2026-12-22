@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict'; import { readFileSync, existsSync } from 'node:fs'; import { build } from './engine.js';
+const j = f => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null, ids = ['intro', 'sci', 'usa'];
+const pub = j('public.json'); const ask = build({ pub, cal: j('calendar.json'), skills: j('concepts/skills.json'), today: process.argv[2] || '2026-12-22',
+  concepts: ['method', ...ids].map(i => j(`concepts/c-${i}.json`)).filter(Boolean), figures: ids.map(i => j(`figures/f-${i}.json`)).filter(Boolean).flatMap(f => f.figures), readings: [j('reading/usa.json')] });
+const Q = [['מתי הבוחן הבא?', /23\.12/], ['מה השיעור הבא', /23\.12/], ['איפה הציונים שלי', /grades/], ['שכחתי את הקוד', /grades/], ['מה זה נאורות?', /נאורות/], ['מי זה גלילאו', /גליל/], ['איפה המצגת על המהפכה האמריקאית', /lesson[56]/],
+  ['מצגת המהפכה הצרפתית', /23\.12|ייפתח|#p-fr/], ['מי היה וולטר', /וולטר/], ['מייפלאוור', /מייפלאואר/], ['מתי חופש פסח', /13\.4/], ['איך מפעילים התראות', /התראות/], ['איפה המושגים', /concepts\//], ['חומר קריאה', /reading\//], ['איך מנתחים מקור', /מקור/], ['מתי המבחן באימפריאליזם', /24\.2/],
+  ['איפה המצגות?', /decks|פרק/], ['הצהרת העצמאות', /concepts|figures|reading/], ['מתי יום העצמאות', /12\.5/], ['במהפכה המדעית', /#p-sci/], ['איפה הסרטונים', /#p-/], ['איך כותבים תשובה', /skills|method/], ['מה הכינוי של הכלב שלי', null], ['פיצה', null], ['בוסטון', /בוסטון|תה/], ['ספר הלימוד', /ספר/], ['סרטון מייפלאואר', /youtube/], ['ציר זמן', /זמן/]];
+let bad = 0; for (const [q, re] of Q) { const r = ask(q), s = r.map(c => `${c.kind}|${c.title}|${c.text.slice(0, 50)}|${c.url}`).join('\n     '); const ok = re ? re.test(r.map(c => c.title + c.text + c.url).slice(0, 2).join()) : !r.length; if (!ok) bad++; console.log(ok ? 'OK ' : 'BAD', q, '\n     ' + s); }
+process.exitCode = bad ? 1 : 0;
