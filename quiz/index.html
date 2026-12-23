@@ -214,6 +214,7 @@ async function send(auto) {
   try {
     const m = Math.min(MIN, Math.max(0, Math.round((MIN * 60000 - left()) / 60000)));
     await db.ref('htq/' + qid + '/' + await sha([qid, c, ...norm(n)].join('|'))).set({ n, c, a: a.map(x => x === '' ? '-' : x).join(''), ts: now(), m, lim: MIN });
+    localStorage.setItem(LS('qcode'), await receiptCode(n, c, a.map(x => x === '' ? '-' : x).join('')));
     sent = true; localStorage.setItem(LS('qdone'), n); localStorage.removeItem(LS('qdraft')); localStorage.removeItem(LS('qstart'));
     showDone(false, auto);
   } catch (e) {
@@ -231,9 +232,15 @@ function showTaken(n, c) {
   <p style="color:var(--mute)">אם שלחתם ממכשיר אחר, הכול בסדר ואין צורך לשלוח שוב. אם לא שלחתם, קראו למורה.</p></div>`;
   window.scrollTo(0, 0);
 }
-function receipt() { // the student's own answers, by option number
-  let r; try { r = JSON.parse(localStorage.getItem(LS('qcopy'))); } catch {}
-  return r ? `<p style="margin:14px 0;padding:10px;border:1px dashed var(--line);border-radius:12px">אישור שליחה, כדאי לצלם מסך<br><b dir="ltr" style="font-size:22px;letter-spacing:3px">${esc([...r.a].map(x => x === '-' ? '-' : +x + 1).join(''))}</b><br><span style="color:var(--mute);font-size:15px">מספרי התשובות שסימנת, לפי סדר השאלות</span></p>` : '';
+// The receipt holds the answers in a code (shifted by the name and class), so a photo of it can restore them but does not show them.
+const RAL = 'ABCDEFGHJKLMNPQRSTUV';
+async function receiptCode(n, c, a) {
+  const h = await sha(['r', qid, c, ...norm(n)].join('|'));
+  return [...a].map((x, i) => RAL[((x === '-' ? 4 : +x) + parseInt(h.substr(i * 2, 2), 16)) % 20]).join('');
+}
+function receipt() {
+  const k = localStorage.getItem(LS('qcode'));
+  return k ? `<p style="margin:14px 0;padding:10px;border:1px dashed var(--line);border-radius:12px">קוד אישור, כדאי לצלם מסך<br><b dir="ltr" style="font-size:22px;letter-spacing:3px">${esc(k)}</b></p>` : '';
 }
 function showDone(before, auto) {
   app.innerHTML = hero() + `<div class="card done"><h2>${before ? 'כבר שלחת את הבוחן הזה' : auto ? 'הזמן נגמר והבוחן נשלח' : 'הבוחן נשלח, תודה!'}</h2>
