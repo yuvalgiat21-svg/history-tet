@@ -38,7 +38,7 @@ a{color:inherit}
 .tlogin{color:#fff;text-decoration:none;font-size:14px;font-weight:700;border:1px solid #ffffff66;border-radius:999px;padding:7px 14px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
 .tlogin:hover{background:#ffffff1a}
 .surl{all:unset;box-sizing:border-box;cursor:pointer;flex:none;order:3;text-align:center;line-height:1.25;background:#fff;color:var(--g1);border-radius:12px;padding:5px 12px;box-shadow:0 3px 10px #0002}
-.surl small{display:block;font-size:12px;font-weight:600}.surl b{font:800 16px Rubik,Heebo,sans-serif;direction:ltr;unicode-bidi:isolate}
+.surl small{display:block;font-size:12px;font-weight:600;white-space:nowrap}.surl b{display:block;font:800 16px Rubik,Heebo,sans-serif;direction:ltr;unicode-bidi:isolate}
 .surl:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .hright{order:2;margin-inline-start:auto}
 .pv{background:var(--accent);color:#fff;text-align:center;padding:6px 16px;font-weight:700;font-size:14px}
@@ -227,11 +227,11 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
 @media(max-width:1100px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}.quick .ql[href='messages/']{grid-column:1/-1}}
 @media(max-width:860px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cbody,.hero{grid-template-columns:1fr}.hero{min-height:0;padding:22px}}
 @media(max-width:1150px){.brand h1 span{display:none}}
-@media(max-width:860px){.surl{order:2}.hright{order:3;width:100%;justify-content:space-between}}
+@media(max-width:1080px){.surl{order:2}.hright{order:3;width:100%;justify-content:space-between}}
 @media(max-width:600px){
  .top-in{padding-top:10px;padding-bottom:10px}
  .logo{width:40px;height:40px;font-size:22px}
- .hright{width:100%;order:3}.brand{flex:1;min-width:0;gap:9px}.surl{order:2;padding:4px 9px}.surl b{font-size:14px}.surl small{font-size:11px}.top-in{gap:10px 8px}.tabs{flex:1}.tabs a{flex:1;justify-content:center;padding:6px 4px;font-size:13px;text-align:center;line-height:1.2;min-height:38px}.tabs{gap:2px}.tlogin{font-size:13px;padding:6px 10px}
+ .hright{width:100%;order:3}.brand{flex:1;min-width:0;gap:9px}.surl{order:2;padding:4px 9px}.surl b{font-size:15px}.surl small{font-size:11px}.top-in{gap:10px 8px}.tabs{flex:1}.tabs a{flex:1;justify-content:center;padding:6px 4px;font-size:13px;text-align:center;line-height:1.2;min-height:38px}.tabs{gap:2px}.tlogin{font-size:13px;padding:6px 10px}
  .brand small{font-size:12px}
  .hero{padding:18px;border-radius:22px;gap:14px}
  .hero p.tg{font-size:16px}
@@ -266,7 +266,7 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
    <span class="logo" aria-hidden="true">⏳</span><span><h1>היסטוריה ט' <span>· מורה: יובל גיאת</span></h1><small>ט1 + ט8 · רמות ים · תשפ"ז</small></span>
   </a>
   <div class="hright"><nav class="tabs" aria-label="ניווט"><a href="#" data-v="home">הפרקים</a><a href="#calendar" data-v="cal">יומן השנה</a><a href="reading/" data-v="read">חומרי לימוד</a><a href="grades/" data-v="grd">הציונים שלי</a></nav><a class="tlogin" href="admin.html">כניסת מורה</a></div>
-  <button type="button" class="surl" id="surl" aria-label="הכתובת הקצרה של האתר: is.gd/history9. לחיצה מעתיקה"><small>כתובת קצרה</small><b>is.gd/history9</b></button>
+  <button type="button" class="surl" id="surl" title="במחשב: המקלדת על אנגלית, כותבים is.gd/ ומקישים על המקשים של המילה היסטוריה" aria-label="הכתובת הקצרה של האתר: is.gd/history9. לחיצה מעתיקה"><b>is.gd/היסטוריה</b><small>במחשב, כשהמקלדת על אנגלית</small><small class="ph">בטלפון: <bdi dir="ltr">is.gd/history9</bdi></small></button>
  </div>
 </header>
 <main id="view" class="wrap" tabindex="-1"><p class="err">טוען...</p></main>
@@ -274,9 +274,10 @@ footer{color:var(--mute);font-size:14px;text-align:center;padding:10px 16px 30px
 
 <script>
 document.getElementById('surl').onclick = async e => { // copies the short address
-  const t = e.currentTarget.querySelector('small');
+  const t = e.currentTarget.querySelector('.ph'), was = t.innerHTML;
+  if (t.textContent.includes('✓')) return;
   try { await navigator.clipboard.writeText('https://is.gd/history9'); t.textContent = 'הועתקה ✓'; } catch { return; }
-  setTimeout(() => { t.textContent = 'כתובת קצרה'; }, 2000);
+  setTimeout(() => { t.innerHTML = was; }, 2000);
 };
 const READ_UNITS = ['usa', 'imp', 'ww1'];
 (async () => {
