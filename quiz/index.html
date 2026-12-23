@@ -25,7 +25,15 @@ main{padding:22px 0 70px}
 .hero h1{font-size:clamp(24px,4vw,32px)}
 .hero p{margin:6px 0 0;color:var(--mute)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
-.who{display:grid;grid-template-columns:1fr 160px;gap:12px}
+.who{display:grid;grid-template-columns:1fr 1fr 130px;gap:12px}
+.timer{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--navy);color:#fff;border-radius:0 0 16px 16px;padding:8px 18px;margin-bottom:14px;box-shadow:0 8px 20px -12px #0008}
+.timer b{font:900 28px/1.2 Heebo,sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+.timer span{font-weight:700;font-size:15px}
+.timer.low{background:#e02020;outline:3px solid #ffd23f;outline-offset:-3px}
+.me{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pub{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.pub select,.pub input{width:auto;max-width:100%;padding:6px 10px}
+input[type=password]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 @media (max-width:560px){.who{grid-template-columns:1fr}}
 label.f{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
 input[type=text],select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
@@ -78,6 +86,15 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const app = $('#app');
 let Q = null;
+const MIN = Math.min(60, Math.max(30, +new URLSearchParams(location.search).get('t') || 30)); // minutes; ?t=38 = extra time
+const LS = k => k + '_' + qid;
+const draft = () => { try { return JSON.parse(localStorage.getItem(LS('qdraft')) || '{}'); } catch { return {}; } };
+const save = o => localStorage.setItem(LS('qdraft'), JSON.stringify({ ...draft(), ...o }));
+let off = 0, tick = 0, sending = false, sent = false; // off: server clock minus this device's clock
+const now = () => Date.now() + off;
+const left = () => (+localStorage.getItem(LS('qstart')) || now()) + MIN * 60000 - now();
+const norm = n => String(n || '').replace(/[\u0591-\u05C7'"\u05F3\u05F4`\u2019]/g, '').replace(/[-\u05BE.,]/g, ' ').trim().split(/\s+/).filter(Boolean).sort();
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function start() {
   if (!QUIZZES[qid]) {
@@ -95,58 +112,102 @@ async function start() {
     app.innerHTML = hero() + `<div class="msg">הבוחן סגור כרגע. המורה יפתח אותו בזמן הבוחן.</div>`;
     return;
   }
-  render();
+  off = (await db.ref('.info/serverTimeOffset').once('value')).val() || 0;
+  const d = draft();
+  localStorage.getItem(LS('qstart')) && d.f && d.l && d.c ? render() : intro();
 }
 const hero = () => `<div class="hero"><h1>${esc(Q.title)}</h1><p>${esc(Q.sub)}</p></div>`;
 
+// Step 1: who is taking the quiz. The questions and the clock start only after this.
+function intro(err) {
+  const d = draft(), on = !!localStorage.getItem(LS('qstart'));
+  app.innerHTML = hero() + `<form class="card" id="who"><div class="who">
+    <div><label class="f" for="fn">שם פרטי</label><input type="text" id="fn" autocomplete="given-name" maxlength="22" value="${esc(d.f)}"></div>
+    <div><label class="f" for="ln">שם משפחה</label><input type="text" id="ln" autocomplete="family-name" maxlength="30" value="${esc(d.l)}"></div>
+    <div><label class="f" for="cl">כיתה</label><select id="cl"><option value="">בחרו</option><option ${d.c === 'ט1' ? 'selected' : ''}>ט1</option><option ${d.c === 'ט8' ? 'selected' : ''}>ט8</option></select></div>
+  </div><div id="err">${err ? `<div class="msg err">${esc(err)}</div>` : ''}</div>
+  <p style="margin:12px 0;color:var(--mute);font-size:16px">${Q.q.length} שאלות, ${MIN} דקות. השעון מתחיל ברגע שלוחצים על "התחלה" וממשיך גם אם יוצאים מהדף. כשהזמן נגמר הבוחן נשלח מעצמו עם מה שסימנתם. אפשר לשלוח פעם אחת בלבד, ממכשיר אחד.</p>
+  <button class="btn" type="submit">${on ? 'חזרה לבוחן' : 'התחלה'}</button></form>`;
+  $('#who').onsubmit = e => {
+    e.preventDefault();
+    const f = $('#fn').value.trim().replace(/\s+/g, ' '), l = $('#ln').value.trim().replace(/\s+/g, ' '), c = $('#cl').value;
+    save({ f, l, c });
+    if (f.length < 2) return intro('כתבו שם פרטי.');
+    if (l.length < 2) return intro('כתבו שם משפחה.');
+    if (!c) return intro('בחרו כיתה.');
+    if (!on) localStorage.setItem(LS('qstart'), now());
+    render(); window.scrollTo(0, 0);
+  };
+}
+
 function render() {
-  const saved = JSON.parse(localStorage.getItem('qdraft_' + qid) || '{}');
-  app.innerHTML = hero() + `
-  <div class="card"><div class="who">
-    <div><label class="f" for="nm">שם מלא (פרטי ומשפחה)</label><input type="text" id="nm" autocomplete="name" maxlength="50" value="${esc(saved.n || '')}"></div>
-    <div><label class="f" for="cl">כיתה</label><select id="cl"><option value="">בחרו</option><option ${saved.c === 'ט1' ? 'selected' : ''}>ט1</option><option ${saved.c === 'ט8' ? 'selected' : ''}>ט8</option></select></div>
-  </div><p style="margin:10px 0 0;color:var(--mute);font-size:15px">ענו על כל 10 השאלות. לכל שאלה תשובה נכונה אחת. אפשר לשלוח פעם אחת בלבד.</p></div>
+  const d = draft();
+  app.innerHTML = `<div class="timer" id="tm"><span>הזמן שנותר</span><b id="clk" role="timer"></b></div>` + hero() + `
+  <div class="card me"><span><b>${esc(d.f + ' ' + d.l)}</b>, ${esc(d.c)}</span><button class="btn sm alt" type="button" id="fix">תיקון פרטים</button></div>
   <form id="f">` + Q.q.map((q, i) => `<fieldset class="card q" id="q${i}" style="margin-inline:0"><h3><span class="n">${i + 1}</span><span>${esc(q.t)}</span></h3>` +
-    q.o.map((o, j) => `<label class="opt"><input type="radio" name="q${i}" value="${j}" ${saved.a && saved.a[i] == j ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('') + `</fieldset>`).join('') +
+    q.o.map((o, j) => `<label class="opt"><input type="radio" name="q${i}" value="${j}" ${d.a && d.a[i] !== '' && d.a[i] == j ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('') + `</fieldset>`).join('') +
   `</form><div id="err"></div>`;
   const bar = document.createElement('div'); bar.className = 'prog';
   bar.innerHTML = `<div class="wrap"><span id="cnt"></span><button class="btn" id="send">שליחת הבוחן</button></div>`;
   app.appendChild(bar);
-  const upd = () => {
-    const a = answers(); $('#cnt').textContent = `ענית על ${a.filter(x => x !== '').length} מתוך ${Q.q.length}`;
-    localStorage.setItem('qdraft_' + qid, JSON.stringify({ n: $('#nm').value, c: $('#cl').value, a }));
-  };
-  app.addEventListener('input', upd); app.addEventListener('change', upd); upd();
-  $('#send').onclick = send;
+  const upd = () => { const a = answers(); $('#cnt').textContent = `ענית על ${a.filter(x => x !== '').length} מתוך ${Q.q.length}`; save({ a }); };
+  $('#f').onchange = upd; upd();
+  $('#send').onclick = () => send(false);
+  $('#fix').onclick = () => { clearInterval(tick); intro(); };
+  clearInterval(tick); tick = setInterval(clock, 500); clock();
+}
+function clock() {
+  const el = $('#clk'); if (!el || sent) return clearInterval(tick);
+  const s = Math.max(0, Math.ceil(left() / 1000));
+  el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  $('#tm').classList.toggle('low', s <= 300);
+  if (s === 0 && !sending) send(true);
 }
 const answers = () => Q.q.map((_, i) => { const r = document.querySelector(`input[name=q${i}]:checked`); return r ? r.value : ''; });
 
-async function send() {
-  const n = $('#nm').value.trim().replace(/\s+/g, ' '), c = $('#cl').value, a = answers(), err = $('#err');
-  document.querySelectorAll('.q').forEach((el, i) => el.classList.toggle('miss', a[i] === ''));
-  if (n.split(' ').length < 2) { err.innerHTML = '<div class="msg err">כתבו שם מלא: שם פרטי ושם משפחה.</div>'; $('#nm').focus(); return; }
-  if (!c) { err.innerHTML = '<div class="msg err">בחרו כיתה.</div>'; $('#cl').focus(); return; }
-  const miss = a.map((x, i) => x === '' ? i + 1 : 0).filter(Boolean);
-  if (miss.length) { err.innerHTML = `<div class="msg err">לא ענית על שאלות: ${miss.join(', ')}</div>`; $('#q' + (miss[0] - 1)).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  if (!confirm('לשלוח את הבוחן? אחרי השליחה אי אפשר לשנות.')) return;
-  $('#send').disabled = true;
-  try {
-    await db.ref('htq/' + qid).push({ n, c, a: a.join(''), ts: Date.now() });
-    localStorage.setItem('qdone_' + qid, n); localStorage.removeItem('qdraft_' + qid);
-    showDone(false);
-  } catch (e) {
-    $('#send').disabled = false;
-    err.innerHTML = '<div class="msg err">השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב. אם הבוחן נסגר, פנו למורה.</div>';
+// Each submission goes straight to the database. Its id comes from the class and the name,
+// and the database never overwrites, so a second device cannot submit again for the same student.
+async function send(auto) {
+  const d = draft(), n = d.f + ' ' + d.l, c = d.c, a = answers(), err = $('#err');
+  if (sending) return;
+  if (!auto) {
+    document.querySelectorAll('.q').forEach((el, i) => el.classList.toggle('miss', a[i] === ''));
+    const miss = a.map((x, i) => x === '' ? i + 1 : 0).filter(Boolean);
+    if (miss.length) { err.innerHTML = `<div class="msg err">לא ענית על שאלות: ${miss.join(', ')}</div>`; $('#q' + (miss[0] - 1)).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!confirm('לשלוח את הבוחן? אחרי השליחה אי אפשר לשנות.')) return;
+    if (sending || sent) return; // the time ran out while the question was open
   }
+  sending = true; $('#send').disabled = true;
+  document.querySelectorAll('#f input').forEach(x => x.disabled = true);
+  const wait = setTimeout(() => { err.innerHTML = '<div class="msg">שולח... אם זה נמשך, בדקו את החיבור לאינטרנט ואל תסגרו את הדף.</div>'; err.scrollIntoView({ block: 'center' }); }, 4000);
+  try {
+    const m = Math.min(MIN, Math.max(0, Math.round((MIN * 60000 - left()) / 60000)));
+    await db.ref('htq/' + qid + '/' + await sha([qid, c, ...norm(n)].join('|'))).set({ n, c, a: a.map(x => x === '' ? '-' : x).join(''), ts: now(), m, lim: MIN });
+    sent = true; localStorage.setItem(LS('qdone'), n); localStorage.removeItem(LS('qdraft')); localStorage.removeItem(LS('qstart'));
+    showDone(false, auto);
+  } catch (e) {
+    const open = await db.ref('ht2027/qopen/' + qid).once('value').then(s => s.val() === true, () => null);
+    if (open === true) { clearInterval(tick); return showTaken(n, c); }
+    document.querySelectorAll('#f input').forEach(x => x.disabled = left() <= 0);
+    $('#send').disabled = false;
+    err.innerHTML = `<div class="msg err">${open === false ? 'הבוחן נסגר ולכן לא נשלח. התשובות שלך שמורות במכשיר הזה. קראו למורה.' : 'השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.'}</div>`;
+    err.scrollIntoView({ block: 'center' });
+    setTimeout(() => { sending = false; }, left() <= 0 ? 10000 : 0); // after the time is up it tries again every 10 seconds
+  } finally { clearTimeout(wait); }
 }
-function showDone(before) {
-  app.innerHTML = hero() + `<div class="card done"><h2>${before ? 'כבר שלחת את הבוחן הזה' : 'הבוחן נשלח, תודה!'}</h2>
-  <p>${esc(localStorage.getItem('qdone_' + qid) || '')}</p><p style="color:var(--mute)">הציון יפורסם על ידי המורה.</p><a class="btn alt" href="../">חזרה לאתר</a></div>`;
+function showTaken(n, c) {
+  app.innerHTML = hero() + `<div class="card done"><h2>כבר התקבל בוחן בשם הזה</h2><p>${esc(n)}, ${esc(c)}</p>
+  <p style="color:var(--mute)">אם שלחתם ממכשיר אחר, הכול בסדר ואין צורך לשלוח שוב. אם לא שלחתם, קראו למורה.</p></div>`;
+  window.scrollTo(0, 0);
+}
+function showDone(before, auto) {
+  app.innerHTML = hero() + `<div class="card done"><h2>${before ? 'כבר שלחת את הבוחן הזה' : auto ? 'הזמן נגמר והבוחן נשלח' : 'הבוחן נשלח, תודה!'}</h2>
+  <p>${esc(localStorage.getItem('qdone_' + qid) || '')}</p><p style="color:var(--mute)">הציון יופיע ב"הציונים שלי" אחרי שהמורה יפרסם אותו.</p><a class="btn alt" href="../">חזרה לאתר</a></div>`;
   window.scrollTo(0, 0);
 }
 
 /* ---------- אזור מורה ---------- */
-const T = { key: localStorage.getItem('ww1tk') || '', keys: {}, subs: {} };
+const T = { key: localStorage.getItem('ww1tk') || '', keys: {}, subs: {}, roster: null, pub: null };
 async function tUnlock(v) { await db.ref(`ht2027t/${T.key}/unlock`).set(v); }
 async function tLock() { await db.ref(`ht2027t/${T.key}/unlock`).remove(); }
 $('#tBtn').onclick = async () => {
@@ -161,6 +222,78 @@ $('#tBtn').onclick = async () => {
     loadT();
   } catch (e) { localStorage.removeItem('ww1tk'); T.key = ''; alert('מפתח שגוי'); }
 };
+// Publishing: one write puts the grades of a whole class into "הציונים שלי" at the same moment.
+async function roster(pw) {
+  if (T.roster) return T.roster;
+  const { decryptData } = await import('../shared.js');
+  const box = await fetch('../codes.enc', { cache: 'no-store' }).then(r => r.json());
+  let c; try { c = await decryptData(box, pw); } catch { throw new Error('סיסמה שגויה'); }
+  return T.roster = c.students;
+}
+const near = (a, b) => { // same word, or one letter apart
+  if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || a.length < 3) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length >= b.length) i++; if (b.length >= a.length) j++; }
+  return d + (a.length - i) + (b.length - j) <= 1;
+};
+function matchName(n, list) {
+  const t = norm(n), full = list.filter(s => norm(s.name).join('|') === t.join('|'));
+  if (full.length === 1) return { s: full[0], sure: true };
+  const g = list.filter(s => { const r = norm(s.name), [x, y] = r.length < t.length ? [r, t] : [t, r]; return x.length > 1 && x.every(w => y.some(v => near(w, v))); });
+  return { s: g.length === 1 ? g[0] : null, sure: false };
+}
+function drawPub(tq, key, score, msg) {
+  const el = $('#pub'), pw = sessionStorage.getItem('vpw') || '', P = T.pub;
+  const head = `<h3>פרסום לדף "הציונים שלי"</h3>${msg || ''}`;
+  if (!P) {
+    el.innerHTML = head + `<p style="color:var(--mute);margin:4px 0">התלמידים לא רואים ציון עד שמפרסמים. הפרסום הוא לכל הכיתה בבת אחת, ולפניו תוצג רשימה לבדיקה.</p>
+    <div class="row">${pw || T.roster ? '' : '<input type="password" id="pPw" autocomplete="off" placeholder="סיסמת הניהול של האתר" aria-label="סיסמת הניהול של האתר">'}
+    ${['ט1', 'ט8'].map(c => `<button class="btn sm" data-pub="${c}">הכנת ציוני ${c}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const cls = b.dataset.pub, list = (await roster(pw || ($('#pPw') || {}).value || '')).filter(s => s.cls === cls);
+        const recs = await Promise.all(list.map(async s => { const h = await sha('ht2027|' + s.code.trim().toUpperCase()); return { s, h, r: (await db.ref('ht2027g/' + h).once('value')).val() }; }));
+        const subs = Object.entries(T.subs[tq] || {}).filter(([, x]) => x.c === cls).sort((a, b) => a[1].ts - b[1].ts)
+          .map(([, x]) => { const m = matchName(x.n, list); return { n: x.n, g: score(x.a) * 10, i: m.s ? list.indexOf(m.s) : -1, sure: m.sure }; });
+        const cols = ((recs.find(x => x.r) || { r: {} }).r.items || []).map(i => i.n);
+        T.pub = { cls, recs, subs, cols, col: cols.findIndex(n => (tq === 'usa' ? /אמריקנית|האמריקאית/ : /צרפתית/).test(n)) };
+        drawPub(tq, key, score);
+      } catch (e) { drawPub(tq, key, score, `<div class="msg err">${esc(e.message || 'לא הצלחתי לטעון')}</div>`); }
+    });
+    return;
+  }
+  const got = i => P.recs[i].r?.items?.[P.col]?.g;
+  const used = P.subs.map(x => x.i).filter(i => i >= 0), dup = used.filter((i, k) => used.indexOf(i) !== k);
+  const none = P.recs.filter((_, i) => !used.includes(i)), un = P.subs.filter(x => x.i < 0);
+  const over = P.subs.filter(x => x.i >= 0 && got(x.i) != null && got(x.i) !== x.g), bad = P.recs.filter((x, i) => used.includes(i) && !x.r?.items?.[P.col]);
+  const stop = P.col < 0 || !used.length || dup.length || bad.length || !key;
+  el.innerHTML = head + `<div class="row"><b>${esc(P.cls)}</b> <label>מטלה: <select id="pCol"><option value="-1">בחרו</option>${P.cols.map((n, i) => `<option value="${i}" ${i === P.col ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <div class="tw"><table><thead><tr><th>השם שהוקלד</th><th>ציון</th><th>ברשימת הכיתה</th></tr></thead><tbody>${P.subs.map((x, k) => `<tr><td>${esc(x.n)}</td><td><b>${x.g}</b></td><td>${x.sure ? '✓ ' + esc(P.recs[x.i].s.name)
+    : `<select data-m="${k}" aria-label="התאמה לשם"><option value="-1">לא לפרסם</option>${P.recs.map((r, i) => `<option value="${i}" ${i === x.i ? 'selected' : ''}>${esc(r.s.name)}</option>`).join('')}</select> <span class="x">לבדוק</span>`}</td></tr>`).join('')}</tbody></table></div>
+  ${none.length ? `<p><b>בלי הגשה (${none.length}):</b> ${none.map(x => esc(x.s.name)).join(', ')}</p>` : ''}
+  ${un.length ? `<div class="msg">${un.length} הגשות בלי התאמה לשם לא יפורסמו.</div>` : ''}
+  ${dup.length ? '<div class="msg err">אותו תלמיד נבחר פעמיים. צריך לתקן לפני הפרסום.</div>' : ''}
+  ${bad.length ? '<div class="msg err">לחלק מהתלמידים חסרה המטלה הזו בדף הציונים.</div>' : ''}
+  ${over.length ? `<div class="msg err">ל-${over.length} תלמידים כבר יש ציון אחר במטלה הזו, והוא יוחלף.</div>` : ''}
+  <div class="row"><button class="btn sm" id="pGo" ${stop ? 'disabled' : ''}>פרסום ${used.length} ציונים לכל ${esc(P.cls)}</button><button class="btn sm alt" id="pNo">ביטול</button></div>`;
+  $('#pCol').onchange = e => { P.col = +e.target.value; drawPub(tq, key, score); };
+  el.querySelectorAll('[data-m]').forEach(x => x.onchange = () => { P.subs[x.dataset.m].i = +x.value; drawPub(tq, key, score); });
+  $('#pNo').onclick = () => { T.pub = null; drawPub(tq, key, score); };
+  $('#pGo').onclick = async () => {
+    if (!confirm(`לפרסם עכשיו ${used.length} ציונים לתלמידי ${P.cls}?`)) return;
+    $('#pGo').disabled = true;
+    const up = {}, day = new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    P.subs.forEach(x => { if (x.i >= 0) { const h = P.recs[x.i].h; up[`${h}/items/${P.col}/g`] = x.g; up[`${h}/upd`] = day; } });
+    let msg;
+    try {
+      await tUnlock('grades');
+      try { await db.ref('ht2027g').update(up); } finally { await tLock(); }
+      msg = `<div class="msg">פורסמו ${used.length} ציונים ל${esc(P.cls)}. התלמידים רואים אותם עכשיו ב"הציונים שלי".</div>`; T.pub = null;
+    } catch { msg = '<div class="msg err">הפרסום נכשל, ושום ציון לא השתנה. נסו שוב.</div>'; }
+    drawPub(tq, key, score, msg);
+  };
+}
 async function loadT() {
   const tq = QUIZZES[qid] ? qid : 'usa';
   await tUnlock('readq');
@@ -179,10 +312,13 @@ function renderT(tq, open) {
    <div class="row"><b>מצב:</b> ${open[tq] ? 'פתוח לתלמידים' : 'סגור'} <button class="btn sm alt" id="tTog">${open[tq] ? 'סגירת הבוחן' : 'פתיחת הבוחן'}</button>
    <span style="color:var(--mute)">קישור לתלמידים: ${esc(location.origin + location.pathname + '?q=' + tq)}</span></div>
    <div class="row"><b>הגשות:</b> ${subs.length} &nbsp; <b>ממוצע:</b> ${avg} <button class="btn sm alt" id="tCsv">ייצוא לאקסל (CSV)</button></div>
+   <div class="row" style="color:var(--mute);font-size:15px">תלמיד עם תוספת זמן נכנס בקישור הזה (38 דקות): <span dir="ltr">${esc(location.origin + location.pathname + '?q=' + tq + '&t=38')}</span></div>
    ${key ? `<div class="stat">${per.map((p, i) => `<span>ש${i + 1}: ${p}% צדקו</span>`).join('')}</div>` : '<div class="msg err">לא נמצא מפתח תשובות לבוחן הזה.</div>'}
-   <div class="tw"><table><thead><tr><th>כיתה</th><th>שם</th><th>ציון</th>${Q && qid === tq ? Q.q.map((_, i) => `<th>${i + 1}</th>`).join('') : [...key].map((_, i) => `<th>${i + 1}</th>`).join('')}<th>זמן</th><th></th></tr></thead><tbody>
-   ${subs.map(([id, s]) => `<tr><td>${esc(s.c)}</td><td>${esc(s.n)}</td><td><b>${key ? score(s.a) * 10 : '-'}</b></td>${[...s.a].map((x, i) => `<td class="${x === key[i] ? 'y' : 'x'}">${x === key[i] ? '✓' : '✗'}</td>`).join('')}<td>${new Date(s.ts).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</td><td><button class="btn sm alt" data-del="${id}">מחיקה</button></td></tr>`).join('')}
-   </tbody></table></div></div>`;
+   <div class="tw"><table><thead><tr><th>כיתה</th><th>שם</th><th>ציון</th>${Q && qid === tq ? Q.q.map((_, i) => `<th>${i + 1}</th>`).join('') : [...key].map((_, i) => `<th>${i + 1}</th>`).join('')}<th>דקות</th><th>נשלח</th><th></th></tr></thead><tbody>
+   ${subs.map(([id, s]) => `<tr><td>${esc(s.c)}</td><td>${esc(s.n)}</td><td><b>${key ? score(s.a) * 10 : '-'}</b></td>${[...s.a].map((x, i) => `<td class="${x === key[i] ? 'y' : 'x'}">${x === key[i] ? '✓' : x === '-' ? 'ריק' : '✗'}</td>`).join('')}<td>${s.m == null ? '' : esc(s.m) + (+s.lim > 30 ? ' (מתוך ' + esc(s.lim) + ')' : '')}</td><td>${new Date(s.ts).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</td><td><button class="btn sm alt" data-del="${id}">מחיקה</button></td></tr>`).join('')}
+   </tbody></table></div>
+   <div class="pub" id="pub"></div></div>`;
+  T.pub = null; drawPub(tq, key, score);
   $('#teacher').querySelectorAll('[data-tq]').forEach(b => b.onclick = () => renderT(b.dataset.tq, open));
   $('#tRe').onclick = loadT;
   $('#tTog').onclick = async () => {
