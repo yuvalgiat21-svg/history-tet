@@ -93,6 +93,13 @@ const save = o => localStorage.setItem(LS('qdraft'), JSON.stringify({ ...draft()
 let off = 0, tick = 0, sending = false, sent = false, copied = false; // off: server clock minus this device's clock
 const now = () => Date.now() + off;
 const left = () => (+localStorage.getItem(LS('qstart')) || now()) + MIN * 60000 - now();
+// A quiz can have different questions for one class: { "alt": { "ט8": "fr-8" } } -> quiz/fr-8.json
+async function pick(c) {
+  Q.q = Q.all; if (!Q.alt?.[c]) return;
+  const x = await (await import('../vault/vfetch.js')).vjson('quiz/' + Q.alt[c] + '.json');
+  if (!x?.q?.length) throw new Error('questions');
+  Q.q = x.q;
+}
 // Opening time per class, set in the teacher area: ht2027/qopen/<quiz>_sched = { 'ט1': ms, 'ט8': ms }. No time = open as soon as the quiz is open.
 let sched = {};
 const loadSched = async q => (await db.ref('ht2027/qopen/' + q + '_sched').once('value')).val() || {};
@@ -109,6 +116,7 @@ async function start() {
   }
   Q = await (await import('../vault/vfetch.js')).vjson('quiz/' + qid + '.json');
   if (!Q) { app.innerHTML = `<div class="msg">הבוחן עוד לא נפתח</div>`; return; }
+  Q.all = Q.q;
   document.documentElement.style.setProperty('--c', Q.color);
   document.title = Q.title;
   if (localStorage.getItem('qdone_' + qid)) return showDone(true);
@@ -120,7 +128,8 @@ async function start() {
   off = (await db.ref('.info/serverTimeOffset').once('value')).val() || 0;
   sched = await loadSched(qid);
   const d = draft();
-  localStorage.getItem(LS('qstart')) && d.f && d.l && d.c && !early(d.c) ? render() : intro();
+  if (!(localStorage.getItem(LS('qstart')) && d.f && d.l && d.c && !early(d.c))) return intro();
+  try { await pick(d.c); render(); } catch { intro('השאלות לא נטענו. בדקו את החיבור לאינטרנט ולחצו שוב.'); }
 }
 const hero = () => `<div class="hero"><h1>${esc(Q.title)}</h1><p>${esc(Q.sub)}</p></div>`;
 
@@ -147,12 +156,13 @@ function intro(err) {
   $('#who').onsubmit = async e => {
     e.preventDefault();
     const f = $('#fn').value.trim().replace(/\s+/g, ' '), l = $('#ln').value.trim().replace(/\s+/g, ' '), c = $('#cl').value;
-    save({ f, l, c });
+    save({ f, l, c, ...(Q.alt && d.c && d.c !== c ? { a: null } : {}) }); // other class, other questions
     if (f.length < 2) return intro('כתבו שם פרטי.');
     if (l.length < 2) return intro('כתבו שם משפחה.');
     if (!c) return intro('בחרו כיתה.');
     try { sched = await loadSched(qid); } catch { return intro('אין חיבור לאינטרנט. נסו שוב.'); }
     if (early(c)) return waiting(c);
+    try { await pick(c); } catch { return intro('השאלות לא נטענו. בדקו את החיבור לאינטרנט ולחצו שוב.'); }
     if (!on) localStorage.setItem(LS('qstart'), now());
     render(); window.scrollTo(0, 0);
   };
@@ -297,7 +307,7 @@ function drawPub(tq, key, score, msg) {
         const cls = b.dataset.pub, list = (await roster(pw || ($('#pPw') || {}).value || '')).filter(s => s.cls === cls);
         const recs = await Promise.all(list.map(async s => { const h = await sha('ht2027|' + s.code.trim().toUpperCase()); return { s, h, r: (await db.ref('ht2027g/' + h).once('value')).val() }; }));
         const subs = Object.entries(T.subs[tq] || {}).filter(([, x]) => x.c === cls).sort((a, b) => a[1].ts - b[1].ts)
-          .map(([, x]) => { const m = matchName(x.n, list); return { n: x.n, g: score(x.a) * 10, i: m.s ? list.indexOf(m.s) : -1, sure: m.sure }; });
+          .map(([, x]) => { const m = matchName(x.n, list); return { n: x.n, g: score(x.a, x.c) * 10, i: m.s ? list.indexOf(m.s) : -1, sure: m.sure }; });
         const cols = ((recs.find(x => x.r) || { r: {} }).r.items || []).map(i => i.n);
         T.pub = { cls, recs, subs, cols, col: cols.findIndex(n => (tq === 'usa' ? /אמריקנית|האמריקאית/ : /צרפתית/).test(n)) };
         drawPub(tq, key, score);
@@ -356,9 +366,11 @@ function renderT(tq, open) {
   subs.forEach(([, r]) => { (done[nk(r)] ||= []).push(r.a); });
   Object.values(T.subs[tq + '_d'] || {}).forEach(r => { const k = nk(r) + '|' + r.v; if (!last[k] || last[k].ts < r.ts || (r.fin && last[k].ts === r.ts)) last[k] = r; });
   const rest = Object.values(last).filter(r => !(done[nk(r)] || []).includes(r.a)).map(r => ({ ...r, other: !!done[nk(r)] })).sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n, 'he'));
-  const score = a => [...a].filter((x, i) => x === key[i]).length;
-  const per = key ? [...key].map((k, i) => subs.length ? Math.round(100 * subs.filter(([, s]) => s.a[i] === k).length / subs.length) : 0) : [];
-  const avg = subs.length && key ? (subs.reduce((t, [, s]) => t + score(s.a), 0) / subs.length * 10).toFixed(1) : '-';
+  const keyOf = c => T.keys[tq + '-' + String(c).replace(/\D/g, '')] || key, two = ['ט1', 'ט8'].some(c => keyOf(c) !== key);
+  const score = (a, c) => { const k = keyOf(c); return [...a].filter((x, i) => x === k[i]).length; };
+  const per = l => [...key].map((_, i) => l.length ? Math.round(100 * l.filter(([, s]) => s.a[i] === keyOf(s.c)[i]).length / l.length) : 0);
+  const groups = two ? ['ט1', 'ט8'].map(c => [c + ': ', subs.filter(([, s]) => s.c === c)]) : [['', subs]];
+  const avg = subs.length && key ? (subs.reduce((t, [, s]) => t + score(s.a, s.c), 0) / subs.length * 10).toFixed(1) : '-';
   $('#teacher').innerHTML = `<div class="card"><h2>אזור מורה</h2>
    <div class="row">${Object.entries(QUIZZES).map(([k, v]) => `<button class="btn sm ${k === tq ? '' : 'alt'}" data-tq="${k}">${esc(v)}</button>`).join('')}<button class="btn sm alt" id="tRe">רענון</button></div>
    <div class="row"><b>מצב:</b> ${open[tq] ? (Object.values(sc).some(t => t > now()) ? 'פעיל, נפתח לכל כיתה בשעה שלה' : 'פתוח לתלמידים') : 'סגור'} <button class="btn sm alt" id="tTog">${open[tq] ? 'סגירת הבוחן' : 'פתיחת הבוחן'}</button>
@@ -367,9 +379,9 @@ function renderT(tq, open) {
    <button class="btn sm alt" id="tSc">שמירת שעות</button><span id="scMsg" style="color:var(--mute);font-size:15px">שדה ריק: בלי הגבלת שעה</span></div>
    <div class="row"><b>הגשות:</b> ${subs.length} &nbsp; <b>ממוצע:</b> ${avg} <button class="btn sm alt" id="tCsv">ייצוא לאקסל (CSV)</button></div>
    <div class="row" style="color:var(--mute);font-size:15px">תלמיד עם תוספת זמן נכנס בקישור הזה (38 דקות): <span dir="ltr">${esc(location.origin + location.pathname + '?q=' + tq + '&t=38')}</span></div>
-   ${key ? `<div class="stat">${per.map((p, i) => `<span>ש${i + 1}: ${p}% צדקו</span>`).join('')}</div>` : '<div class="msg err">לא נמצא מפתח תשובות לבוחן הזה.</div>'}
+   ${key ? groups.map(([n, l]) => `<div class="stat" style="margin-bottom:6px">${n ? `<b>${n}</b>` : ''}${per(l).map((p, i) => `<span>ש${i + 1}: ${p}% צדקו</span>`).join('')}</div>`).join('') : '<div class="msg err">לא נמצא מפתח תשובות לבוחן הזה.</div>'}
    <div class="tw"><table><thead><tr><th>כיתה</th><th>שם</th><th>ציון</th>${Q && qid === tq ? Q.q.map((_, i) => `<th>${i + 1}</th>`).join('') : [...key].map((_, i) => `<th>${i + 1}</th>`).join('')}<th>דקות</th><th>נשלח</th><th></th></tr></thead><tbody>
-   ${subs.map(([id, s]) => `<tr><td>${esc(s.c)}</td><td>${esc(s.n)}</td><td><b>${key ? score(s.a) * 10 : '-'}</b></td>${[...s.a].map((x, i) => `<td class="${x === key[i] ? 'y' : 'x'}">${x === key[i] ? '✓' : x === '-' ? 'ריק' : '✗'}</td>`).join('')}<td>${s.m == null ? '' : esc(s.m) + (+s.lim > 30 ? ' (מתוך ' + esc(s.lim) + ')' : '')}</td><td>${new Date(s.ts).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</td><td><button class="btn sm alt" data-del="${id}">מחיקה</button></td></tr>`).join('')}
+   ${subs.map(([id, s]) => `<tr><td>${esc(s.c)}</td><td>${esc(s.n)}</td><td><b>${key ? score(s.a, s.c) * 10 : '-'}</b></td>${[...s.a].map((x, i) => `<td class="${x === keyOf(s.c)[i] ? 'y' : 'x'}">${x === keyOf(s.c)[i] ? '✓' : x === '-' ? 'ריק' : '✗'}</td>`).join('')}<td>${s.m == null ? '' : esc(s.m) + (+s.lim > 30 ? ' (מתוך ' + esc(s.lim) + ')' : '')}</td><td>${new Date(s.ts).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</td><td><button class="btn sm alt" data-del="${id}">מחיקה</button></td></tr>`).join('')}
    </tbody></table></div>
    ${rest.length ? `<div class="pub"><h3>תשובות שנשמרו בלי הגשה (${rest.length})</h3><p style="color:var(--mute);margin:4px 0">תלמידים שעדיין עונים, או שלא הצליחו לשלוח. "קבלה כהגשה" מכניסה את התשובות האחרונות שלהם לטבלה.</p>
    <div class="tw"><table><thead><tr><th>כיתה</th><th>שם</th><th>ענו</th><th>עדכון אחרון</th><th></th></tr></thead><tbody>${rest.map((r, i) => `<tr><td>${esc(r.c)}</td><td>${esc(r.n)}</td><td>${[...r.a].filter(x => x !== '-').length} מתוך ${r.a.length}</td><td>${hhmm(r.ts)}${r.other ? ' <span class="x">יש הגשה אחרת בשם הזה</span>' : r.fin ? ' <span class="x">ניסו לשלוח</span>' : ''}</td><td>${r.other ? '' : `<button class="btn sm alt" data-rec="${i}">קבלה כהגשה</button>`}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
@@ -407,7 +419,7 @@ function renderT(tq, open) {
   });
   $('#tCsv').onclick = () => {
     const rows = [['כיתה', 'שם', 'ציון', ...[...key].map((_, i) => 'ש' + (i + 1)), 'זמן']].concat(
-      subs.map(([, s]) => [s.c, s.n, key ? score(s.a) * 10 : '', ...[...s.a].map((x, i) => x === key[i] ? 1 : 0), new Date(s.ts).toLocaleString('he-IL')]));
+      subs.map(([, s]) => [s.c, s.n, key ? score(s.a, s.c) * 10 : '', ...[...s.a].map((x, i) => x === keyOf(s.c)[i] ? 1 : 0), new Date(s.ts).toLocaleString('he-IL')]));
     const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = `בוחן-${QUIZZES[tq]}.csv`; a.click();

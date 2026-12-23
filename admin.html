@@ -355,7 +355,7 @@ function fileInfo(path) {
   if ((m = path.match(/^reading\/(\w+)\.json$/))) return ['📖', 'חומר קריאה: ' + (UNAME[m[1]] || m[1]), 'reading/?u=' + m[1]];
   if ((m = path.match(/^concepts\/c-(\w+)\.json$/))) return ['🧠', 'מושגים: ' + (UNAME[m[1]] || m[1]), 'concepts/?g=' + m[1]];
   if ((m = path.match(/^figures\/f-(\w+)\.json$/))) return ['🎭', 'דמויות: ' + (UNAME[m[1]] || m[1]), 'figures/?u=' + m[1]];
-  if ((m = path.match(/^quiz\/(\w+)\.json$/))) return ['📝', 'בוחן: ' + (UNAME[m[1]] || m[1]), 'quiz/?q=' + m[1]];
+  if ((m = path.match(/^quiz\/(\w+?)(?:-(\d))?\.json$/))) return ['📝', 'בוחן: ' + (UNAME[m[1]] || m[1]) + (m[2] ? ' (השאלות של ט' + m[2] + ')' : ''), 'quiz/?q=' + m[1]];
   if (path === 'ww1/topics.json') return ['🎯', 'עבודה קבוצתית: מלחמת העולם הראשונה', 'ww1/'];
   return ['📄', path, 'vault/view.html?f=' + encodeURIComponent(path)];
 }
