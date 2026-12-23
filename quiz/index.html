@@ -93,6 +93,11 @@ const save = o => localStorage.setItem(LS('qdraft'), JSON.stringify({ ...draft()
 let off = 0, tick = 0, sending = false, sent = false; // off: server clock minus this device's clock
 const now = () => Date.now() + off;
 const left = () => (+localStorage.getItem(LS('qstart')) || now()) + MIN * 60000 - now();
+// Opening time per class, set in the teacher area: ht2027/qopen/<quiz>_sched = { 'ט1': ms, 'ט8': ms }. No time = open as soon as the quiz is open.
+let sched = {};
+const loadSched = async q => (await db.ref('ht2027/qopen/' + q + '_sched').once('value')).val() || {};
+const early = c => (+sched[c] || 0) > now();
+const hhmm = t => new Date(t).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' });
 const norm = n => String(n || '').replace(/[\u0591-\u05C7'"\u05F3\u05F4`\u2019]/g, '').replace(/[-\u05BE.,]/g, ' ').trim().split(/\s+/).filter(Boolean).sort();
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -113,8 +118,9 @@ async function start() {
     return;
   }
   off = (await db.ref('.info/serverTimeOffset').once('value')).val() || 0;
+  sched = await loadSched(qid);
   const d = draft();
-  localStorage.getItem(LS('qstart')) && d.f && d.l && d.c ? render() : intro();
+  localStorage.getItem(LS('qstart')) && d.f && d.l && d.c && !early(d.c) ? render() : intro();
 }
 const hero = () => `<div class="hero"><h1>${esc(Q.title)}</h1><p>${esc(Q.sub)}</p></div>`;
 
@@ -128,16 +134,31 @@ function intro(err) {
   </div><div id="err">${err ? `<div class="msg err">${esc(err)}</div>` : ''}</div>
   <p style="margin:12px 0;color:var(--mute);font-size:16px">${Q.q.length} שאלות, ${MIN} דקות. השעון מתחיל ברגע שלוחצים על "התחלה" וממשיך גם אם יוצאים מהדף. כשהזמן נגמר הבוחן נשלח מעצמו עם מה שסימנתם. אפשר לשלוח פעם אחת בלבד, ממכשיר אחד.</p>
   <button class="btn" type="submit">${on ? 'חזרה לבוחן' : 'התחלה'}</button></form>`;
-  $('#who').onsubmit = e => {
+  $('#who').onsubmit = async e => {
     e.preventDefault();
     const f = $('#fn').value.trim().replace(/\s+/g, ' '), l = $('#ln').value.trim().replace(/\s+/g, ' '), c = $('#cl').value;
     save({ f, l, c });
     if (f.length < 2) return intro('כתבו שם פרטי.');
     if (l.length < 2) return intro('כתבו שם משפחה.');
     if (!c) return intro('בחרו כיתה.');
+    try { sched = await loadSched(qid); } catch { return intro('אין חיבור לאינטרנט. נסו שוב.'); }
+    if (early(c)) return waiting(c);
     if (!on) localStorage.setItem(LS('qstart'), now());
     render(); window.scrollTo(0, 0);
   };
+}
+
+// Before the class's time: no questions, and the clock has not started.
+function waiting(c) {
+  app.innerHTML = hero() + `<div class="card done"><h2>הבוחן של ${esc(c)} ייפתח בשעה <span id="wt">${hhmm(sched[c])}</span></h2>
+  <p style="color:var(--mute)">אפשר להשאיר את הדף פתוח. כשיגיע הזמן יופיע כאן כפתור "התחלה".</p><button class="btn sm alt" type="button" id="bk">תיקון פרטים</button></div>`;
+  let n = 0;
+  const id = setInterval(async () => {
+    if (!$('#wt')) return clearInterval(id);
+    if (++n % 20 === 0) { try { sched = await loadSched(qid); } catch {} if (!$('#wt')) return; $('#wt').textContent = hhmm(sched[c] || now()); }
+    if (!early(c)) { clearInterval(id); intro(); }
+  }, 1000);
+  $('#bk').onclick = () => { clearInterval(id); intro(); };
 }
 
 function render() {
@@ -207,7 +228,7 @@ function showDone(before, auto) {
 }
 
 /* ---------- אזור מורה ---------- */
-const T = { key: localStorage.getItem('ww1tk') || '', keys: {}, subs: {}, roster: null, pub: null };
+const T = { key: localStorage.getItem('ww1tk') || '', keys: {}, subs: {}, sched: {}, roster: null, pub: null };
 async function tUnlock(v) { await db.ref(`ht2027t/${T.key}/unlock`).set(v); }
 async function tLock() { await db.ref(`ht2027t/${T.key}/unlock`).remove(); }
 $('#tBtn').onclick = async () => {
@@ -300,17 +321,20 @@ async function loadT() {
   try { T.subs = (await db.ref('htq').once('value')).val() || {}; } finally { await tLock(); }
   const open = {};
   for (const k in QUIZZES) open[k] = (await db.ref('ht2027/qopen/' + k).once('value')).val() === true;
+  for (const k in QUIZZES) T.sched[k] = await loadSched(k);
   renderT(tq, open);
 }
 function renderT(tq, open) {
-  const key = T.keys[tq] || '', subs = Object.entries(T.subs[tq] || {}).sort((a, b) => a[1].c.localeCompare(b[1].c) || a[1].n.localeCompare(b[1].n, 'he'));
+  const sc = T.sched[tq] || {}, key = T.keys[tq] || '', subs = Object.entries(T.subs[tq] || {}).sort((a, b) => a[1].c.localeCompare(b[1].c) || a[1].n.localeCompare(b[1].n, 'he'));
   const score = a => [...a].filter((x, i) => x === key[i]).length;
   const per = key ? [...key].map((k, i) => subs.length ? Math.round(100 * subs.filter(([, s]) => s.a[i] === k).length / subs.length) : 0) : [];
   const avg = subs.length && key ? (subs.reduce((t, [, s]) => t + score(s.a), 0) / subs.length * 10).toFixed(1) : '-';
   $('#teacher').innerHTML = `<div class="card"><h2>אזור מורה</h2>
    <div class="row">${Object.entries(QUIZZES).map(([k, v]) => `<button class="btn sm ${k === tq ? '' : 'alt'}" data-tq="${k}">${esc(v)}</button>`).join('')}<button class="btn sm alt" id="tRe">רענון</button></div>
-   <div class="row"><b>מצב:</b> ${open[tq] ? 'פתוח לתלמידים' : 'סגור'} <button class="btn sm alt" id="tTog">${open[tq] ? 'סגירת הבוחן' : 'פתיחת הבוחן'}</button>
+   <div class="row"><b>מצב:</b> ${open[tq] ? (Object.values(sc).some(t => t > now()) ? 'פעיל, נפתח לכל כיתה בשעה שלה' : 'פתוח לתלמידים') : 'סגור'} <button class="btn sm alt" id="tTog">${open[tq] ? 'סגירת הבוחן' : 'פתיחת הבוחן'}</button>
    <span style="color:var(--mute)">קישור לתלמידים: ${esc(location.origin + location.pathname + '?q=' + tq)}</span></div>
+   <div class="row"><b>שעת פתיחה היום:</b> ${['ט1', 'ט8'].map(c => `<label>${c} <input type="time" data-sc="${c}" value="${sc[c] ? hhmm(sc[c]) : ''}" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit"></label>`).join('')}
+   <button class="btn sm alt" id="tSc">שמירת שעות</button><span id="scMsg" style="color:var(--mute);font-size:15px">שדה ריק: בלי הגבלת שעה</span></div>
    <div class="row"><b>הגשות:</b> ${subs.length} &nbsp; <b>ממוצע:</b> ${avg} <button class="btn sm alt" id="tCsv">ייצוא לאקסל (CSV)</button></div>
    <div class="row" style="color:var(--mute);font-size:15px">תלמיד עם תוספת זמן נכנס בקישור הזה (38 דקות): <span dir="ltr">${esc(location.origin + location.pathname + '?q=' + tq + '&t=38')}</span></div>
    ${key ? `<div class="stat">${per.map((p, i) => `<span>ש${i + 1}: ${p}% צדקו</span>`).join('')}</div>` : '<div class="msg err">לא נמצא מפתח תשובות לבוחן הזה.</div>'}
@@ -321,6 +345,16 @@ function renderT(tq, open) {
   T.pub = null; drawPub(tq, key, score);
   $('#teacher').querySelectorAll('[data-tq]').forEach(b => b.onclick = () => renderT(b.dataset.tq, open));
   $('#tRe').onclick = loadT;
+  $('#tSc').onclick = async () => {
+    const o = {};
+    $('#teacher').querySelectorAll('[data-sc]').forEach(x => { if (x.value) { const [h, m] = x.value.split(':'), t = new Date(); t.setHours(h, m, 0, 0); o[x.dataset.sc] = +t; } });
+    const path = 'qopen/' + tq + '_sched';
+    try {
+      await tUnlock(path);
+      try { const r = db.ref('ht2027/' + path); await (Object.keys(o).length ? r.set(o) : r.remove()); } finally { await tLock(); }
+      T.sched[tq] = o; renderT(tq, open); $('#scMsg').textContent = 'השעות נשמרו';
+    } catch { $('#scMsg').textContent = 'השמירה נכשלה, נסו שוב'; }
+  };
   $('#tTog').onclick = async () => {
     await tUnlock('qopen/' + tq);
     try { await db.ref('ht2027/qopen/' + tq).set(!open[tq]); } finally { await tLock(); }
