@@ -9,6 +9,7 @@ const CSS = `
 .mx-new{width:100%;justify-content:center;font-size:18px;min-height:54px;margin-bottom:14px}
 .mx-item{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;overflow-wrap:anywhere}
 .mx-item:hover{border-color:var(--sea)}.mx-item:focus-visible{outline:3px solid var(--now)}
+.mx-wrap{position:relative}.mx-wrap .mx-item{padding-inline-end:104px}.mx-wrap>.btn{position:absolute;inset-inline-end:12px;top:12px;min-height:40px}
 .mx-item b{font:800 18px Heebo,sans-serif;display:block}.mx-item>span{display:block;color:var(--mute);font-size:14px}
 .mx-stat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mx-stat i{font-style:normal;font-weight:700;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
 .mx-chips{display:flex;flex-wrap:wrap;gap:8px}.mx-chips label,.mx-chips button{font:700 16px Assistant,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;margin:0}
@@ -69,7 +70,7 @@ export function messages({ S, esc, store, dispatch }) {
   const listHtml = () => `${noteHtml()}<button type="button" class="btn pri mx-new" data-mx="new">+ הודעה חדשה</button>
     ${X.err ? `<div class="msg err">${esc(X.err)}</div>` : ''}
     ${!X.list ? (X.err ? '' : '<div class="card" style="margin-bottom:14px">טוען את ההודעות...</div>') : !X.list.length ? '<div class="card" style="margin-bottom:14px">עוד לא פורסמו הודעות</div>'
-    : X.list.slice(0, X.shown).map(m => `<button type="button" class="mx-item" data-mx="item" data-id="${m.id}"><b>${esc(m.title)}</b><span>${esc(toText(m.to))} · פורסם ${when(m.at)}</span><div class="mx-stat">${stat(m)}</div></button>`).join('')
+    : X.list.slice(0, X.shown).map(m => `<div class="mx-wrap"><button type="button" class="mx-item" data-mx="item" data-id="${m.id}"><b>${esc(m.title)}</b><span>${esc(toText(m.to))} · פורסם ${when(m.at)}</span><div class="mx-stat">${stat(m)}</div></button><button type="button" class="btn sm del" data-mx="cancel" data-id="${m.id}" aria-label="מחיקת ההודעה ${esc(m.title)}">מחיקה</button></div>`).join('')
       + (X.list.length > X.shown ? '<button type="button" class="btn ghost" data-mx="more" style="margin-bottom:14px">הודעות קודמות</button>' : '')}
     ${keyCard()}<div class="card"><h3 class="mx-h">🔔 הטלפון שלי</h3>${phone()}</div>`;
 
@@ -98,7 +99,7 @@ export function messages({ S, esc, store, dispatch }) {
     const F = { all: ['כולם', () => 1], no: ['לא פתחו', s => !r[s.i]], open: ['פתחו ולא סימנו "קראתי"', s => r[s.i] && !r[s.i].r], read: ['קראו', s => r[s.i]?.r] }, un = all.filter(F.no[1]);
     return `${noteHtml()}<div class="card" style="margin-bottom:14px"><div class="mx-top"><button type="button" class="btn sm ghost" data-mx="back">→ כל ההודעות</button></div>
       <h3 style="font-size:23px;overflow-wrap:anywhere">${esc(m.title)}</h3><p class="help">${esc(toText(m.to))} · פורסם ${when(m.at)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px">${esc(m.body)}</p>
-      <div class="mx-stat">${stat(m)}</div><div class="mx-top" style="margin:14px 0 0"><button type="button" class="btn sm ghost" data-mx="copy">שימוש חוזר בטקסט</button><button type="button" class="btn sm del" data-mx="cancel">הסרה מהאתר</button></div></div>
+      <div class="mx-stat">${stat(m)}</div><div class="mx-top" style="margin:14px 0 0"><button type="button" class="btn sm ghost" data-mx="copy">שימוש חוזר בטקסט</button><button type="button" class="btn sm del" data-mx="cancel">מחיקת ההודעה</button></div></div>
     ${me ? '' : `${m.reply ? `<div class="card" style="margin-bottom:14px"><h3 class="mx-h">💬 תגובות (${reps.length})</h3>${reps.map(a => `<div class="mx-rep"><b>${esc(a.s.name)}</b> <span class="help">${a.s.cls} · ${when(a.ts)}</span><div style="white-space:pre-wrap">${esc(a.x)}</div><button type="button" class="btn sm ghost" style="margin-top:6px" data-mx="answer" data-id="${a.s.i}">מענה</button></div>`).join('') || '<p class="help" style="margin:0">עוד אין תגובות</p>'}</div>` : ''}
     <div class="card"><h3 class="mx-h">מי פתח ומי קרא</h3><div class="mx-chips" style="margin-bottom:10px">${Object.entries(F).map(([k, [t, f]]) => `<button type="button" data-mx="filter" data-id="${k}" aria-pressed="${X.filter === k}">${t} (${all.filter(f).length})</button>`).join('')}</div>
       ${un.length ? '<button type="button" class="btn sea sm" data-mx="remind" style="margin-bottom:10px">תזכורת למי שלא פתח</button>' : ''}
@@ -134,11 +135,11 @@ export function messages({ S, esc, store, dispatch }) {
     go('list', {}); X.note = { ok: !err || err === 'none', text: !err ? 'פורסם ✓ ההודעה כבר באתר, וההתראה יוצאת לטלפונים תוך דקה-שתיים'
       : err === 'none' ? 'פורסם באתר ✓ במכשיר הזה אין מפתח GitHub, ולכן ההתראה לטלפונים עלולה להתעכב. אפשר להוסיף מפתח למטה' : `ההודעה פורסמה באתר, אבל ההתראה לטלפונים לא יצאה: ${err}` }; paint(); refresh();
   }
-  async function cancel() {
-    if (!confirm('להסיר את ההודעה מהאתר? חניכים לא יראו אותה יותר, אבל התראה שכבר הגיעה לטלפון לא נמחקת.')) return;
-    const id = X.id;
-    try { await put({ [rowId('x', id)]: await signed('x', id, 'off', await lock(P.keys.me, { at: Date.now() }), K.sign) }); X.list = X.list.filter(m => m.id !== id); go('list', {}); X.note = { ok: true, text: 'ההודעה הוסרה מהאתר' }; }
-    catch { X.note = { text: 'ההסרה נכשלה. נסה שוב' }; }
+  async function cancel(from) {
+    const id = from || X.id, m = (X.list || []).find(k => k.id === id); if (!m || !P) return;
+    if (!confirm(`למחוק את ההודעה "${m.title}"?\n\nהיא תיעלם לך ולחניכים, יחד עם רשימת מי שקרא והתגובות. אי אפשר לשחזר. התראה שכבר הופיעה על מסך הטלפון לא נמחקת.`)) return;
+    try { await put({ [rowId('x', id)]: await signed('x', id, 'off', await lock(P.keys.me, { at: Date.now() }), K.sign) }); X.list = X.list.filter(m => m.id !== id); go('list', {}); X.note = { ok: true, text: 'ההודעה נמחקה' }; }
+    catch { X.note = { text: 'המחיקה נכשלה. נסה שוב' }; }
     paint();
   }
   const ACT = {

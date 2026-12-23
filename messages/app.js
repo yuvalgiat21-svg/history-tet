@@ -3,15 +3,17 @@
 import { me, signIn, signOut } from '../push/me.js';
 import { inbox, report, seen } from '../push/inbox.js';
 import { refresh } from '../push/client.js';
-import { okMid, timeOf, REPLY } from '../push/core.js';
+import { okMid, timeOf, range, cancelled, REPLY } from '../push/core.js';
 const app = document.getElementById('app'), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const want = new URLSearchParams(location.search).get('m'), root = new URL('../', import.meta.url).href;
 const when = t => new Date(t).toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 const NAMES = { './': 'לדף הבית', './#calendar': 'ליומן השנה', 'reading/': 'לחומרי הלימוד', 'concepts/': 'למושגים', 'grades/': 'לציונים שלי' };
 const link = u => u && NAMES[u] ? `<a class="b q" href="${esc(new URL(u, root).href)}">${NAMES[u]}</a>` : '';
 const MY = () => 'ht-rep-' + me().i, replies = () => { try { return JSON.parse(localStorage.getItem(MY())) || {}; } catch { return {}; } };
+const isOff = async mid => (await cancelled(await range('x' + mid, 'x' + mid + 'g'))).has(mid); // deleted by the teacher
 let list = [], openId = okMid(want) ? want : null;
-async function onPhone(mid) { try { const r = await (await caches.open('ht-msg')).match(root + 'messages/m-' + mid); return r ? { ...await r.json(), at: timeOf(mid), local: true } : null; } catch { return null; } }
+async function onPhone(mid) { try { const c = await caches.open('ht-msg'), u = root + 'messages/m-' + mid, r = await c.match(u);
+  if (r && await isOff(mid).catch(() => false)) { await c.delete(u); return null; } return r ? { ...await r.json(), at: timeOf(mid), local: true } : null; } catch { return null; } }
 const actions = m => { const s = seen(me())[m.id], mine = replies()[m.id] || [];
   return `<div class="act">${s === 'r' ? '<b>✓ סימנתם שקראתם</b>' : `<button type="button" class="b" data-read="${m.id}">✓ קראתי</button>`}${link(m.url)}</div>
   ${m.reply ? `<div class="rep">${mine.map(x => `<div class="mine"><small>התגובה שלכם</small><br>${esc(x)}</div>`).join('')}${mine.length < 10 ? `<form data-rep="${m.id}"><label for="t${m.id}">תגובה למורה</label><textarea id="t${m.id}" maxlength="${REPLY}" required></textarea><button class="b q">שליחת התגובה</button></form>` : ''}<p class="note" style="margin:8px 0 0">רק המורה רואה את התגובה, עם השם שלכם</p></div>` : ''}<p class="err" role="alert"></p>`; };
