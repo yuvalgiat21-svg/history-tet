@@ -90,7 +90,7 @@ const MIN = Math.min(60, Math.max(30, +new URLSearchParams(location.search).get(
 const LS = k => k + '_' + qid;
 const draft = () => { try { return JSON.parse(localStorage.getItem(LS('qdraft')) || '{}'); } catch { return {}; } };
 const save = o => localStorage.setItem(LS('qdraft'), JSON.stringify({ ...draft(), ...o }));
-let off = 0, tick = 0, sending = false, sent = false; // off: server clock minus this device's clock
+let off = 0, tick = 0, sending = false, sent = false, copied = false; // off: server clock minus this device's clock
 const now = () => Date.now() + off;
 const left = () => (+localStorage.getItem(LS('qstart')) || now()) + MIN * 60000 - now();
 // Opening time per class, set in the teacher area: ht2027/qopen/<quiz>_sched = { 'ט1': ms, 'ט8': ms }. No time = open as soon as the quiz is open.
@@ -124,6 +124,16 @@ async function start() {
 }
 const hero = () => `<div class="hero"><h1>${esc(Q.title)}</h1><p>${esc(Q.sub)}</p></div>`;
 
+// Safety copies: after every answer, and again on sending, a copy goes to htq/<quiz>_d. Copies are only ever added.
+const DEV = localStorage.getItem('qdev') || Math.random().toString(36).slice(2, 10); localStorage.setItem('qdev', DEV);
+let copyT = 0;
+function copy(fin) {
+  const d = draft(), a = (d.a || []).map(x => x === '' ? '-' : x).join('');
+  if (!d.f || !a) return;
+  const row = { n: d.f + ' ' + d.l, c: d.c, a, ts: now(), v: DEV, fin: fin ? 1 : 0 };
+  localStorage.setItem(LS('qcopy'), JSON.stringify(row)); // stays on the device after sending too
+  db.ref('htq/' + qid + '_d').push(row).catch(() => {});
+}
 // Step 1: who is taking the quiz. The questions and the clock start only after this.
 function intro(err) {
   const d = draft(), on = !!localStorage.getItem(LS('qstart'));
@@ -172,7 +182,7 @@ function render() {
   bar.innerHTML = `<div class="wrap"><span id="cnt"></span><button class="btn" id="send">שליחת הבוחן</button></div>`;
   app.appendChild(bar);
   const upd = () => { const a = answers(); $('#cnt').textContent = `ענית על ${a.filter(x => x !== '').length} מתוך ${Q.q.length}`; save({ a }); };
-  $('#f').onchange = upd; upd();
+  $('#f').onchange = () => { upd(); clearTimeout(copyT); copyT = setTimeout(copy, 800); }; upd();
   $('#send').onclick = () => send(false);
   $('#fix').onclick = () => { clearInterval(tick); intro(); };
   clearInterval(tick); tick = setInterval(clock, 500); clock();
@@ -198,7 +208,7 @@ async function send(auto) {
     if (!confirm('לשלוח את הבוחן? אחרי השליחה אי אפשר לשנות.')) return;
     if (sending || sent) return; // the time ran out while the question was open
   }
-  sending = true; $('#send').disabled = true;
+  sending = true; $('#send').disabled = true; clearTimeout(copyT); if (!copied) { copied = true; copy(true); }
   document.querySelectorAll('#f input').forEach(x => x.disabled = true);
   const wait = setTimeout(() => { err.innerHTML = '<div class="msg">שולח... אם זה נמשך, בדקו את החיבור לאינטרנט ואל תסגרו את הדף.</div>'; err.scrollIntoView({ block: 'center' }); }, 4000);
   try {
@@ -221,9 +231,13 @@ function showTaken(n, c) {
   <p style="color:var(--mute)">אם שלחתם ממכשיר אחר, הכול בסדר ואין צורך לשלוח שוב. אם לא שלחתם, קראו למורה.</p></div>`;
   window.scrollTo(0, 0);
 }
+function receipt() { // the student's own answers, by option number
+  let r; try { r = JSON.parse(localStorage.getItem(LS('qcopy'))); } catch {}
+  return r ? `<p style="margin:14px 0;padding:10px;border:1px dashed var(--line);border-radius:12px">אישור שליחה, כדאי לצלם מסך<br><b dir="ltr" style="font-size:22px;letter-spacing:3px">${esc([...r.a].map(x => x === '-' ? '-' : +x + 1).join(''))}</b><br><span style="color:var(--mute);font-size:15px">מספרי התשובות שסימנת, לפי סדר השאלות</span></p>` : '';
+}
 function showDone(before, auto) {
   app.innerHTML = hero() + `<div class="card done"><h2>${before ? 'כבר שלחת את הבוחן הזה' : auto ? 'הזמן נגמר והבוחן נשלח' : 'הבוחן נשלח, תודה!'}</h2>
-  <p>${esc(localStorage.getItem('qdone_' + qid) || '')}</p><p style="color:var(--mute)">הציון יופיע ב"הציונים שלי" אחרי שהמורה יפרסם אותו.</p><a class="btn alt" href="../">חזרה לאתר</a></div>`;
+  <p>${esc(localStorage.getItem('qdone_' + qid) || '')}</p>${receipt()}<p style="color:var(--mute)">הציון יופיע ב"הציונים שלי" אחרי שהמורה יפרסם אותו.</p><a class="btn alt" href="../">חזרה לאתר</a></div>`;
   window.scrollTo(0, 0);
 }
 
@@ -319,6 +333,11 @@ async function loadT() {
   const tq = QUIZZES[qid] ? qid : 'usa';
   await tUnlock('readq');
   try { T.subs = (await db.ref('htq').once('value')).val() || {}; } finally { await tLock(); }
+  try { // every refresh also keeps a copy in this browser; rows are added, never removed
+    const old = JSON.parse(localStorage.getItem('qbackup') || '{}');
+    for (const k in T.subs) old[k] = { ...old[k], ...T.subs[k] };
+    localStorage.setItem('qbackup', JSON.stringify(old));
+  } catch {}
   const open = {};
   for (const k in QUIZZES) open[k] = (await db.ref('ht2027/qopen/' + k).once('value')).val() === true;
   for (const k in QUIZZES) T.sched[k] = await loadSched(k);
@@ -326,6 +345,10 @@ async function loadT() {
 }
 function renderT(tq, open) {
   const sc = T.sched[tq] || {}, key = T.keys[tq] || '', subs = Object.entries(T.subs[tq] || {}).sort((a, b) => a[1].c.localeCompare(b[1].c) || a[1].n.localeCompare(b[1].n, 'he'));
+  const nk = r => r.c + '|' + norm(r.n).join('|'), done = {}, last = {};
+  subs.forEach(([, r]) => { (done[nk(r)] ||= []).push(r.a); });
+  Object.values(T.subs[tq + '_d'] || {}).forEach(r => { const k = nk(r) + '|' + r.v; if (!last[k] || last[k].ts < r.ts || (r.fin && last[k].ts === r.ts)) last[k] = r; });
+  const rest = Object.values(last).filter(r => !(done[nk(r)] || []).includes(r.a)).map(r => ({ ...r, other: !!done[nk(r)] })).sort((a, b) => a.c.localeCompare(b.c) || a.n.localeCompare(b.n, 'he'));
   const score = a => [...a].filter((x, i) => x === key[i]).length;
   const per = key ? [...key].map((k, i) => subs.length ? Math.round(100 * subs.filter(([, s]) => s.a[i] === k).length / subs.length) : 0) : [];
   const avg = subs.length && key ? (subs.reduce((t, [, s]) => t + score(s.a), 0) / subs.length * 10).toFixed(1) : '-';
@@ -341,10 +364,18 @@ function renderT(tq, open) {
    <div class="tw"><table><thead><tr><th>כיתה</th><th>שם</th><th>ציון</th>${Q && qid === tq ? Q.q.map((_, i) => `<th>${i + 1}</th>`).join('') : [...key].map((_, i) => `<th>${i + 1}</th>`).join('')}<th>דקות</th><th>נשלח</th><th></th></tr></thead><tbody>
    ${subs.map(([id, s]) => `<tr><td>${esc(s.c)}</td><td>${esc(s.n)}</td><td><b>${key ? score(s.a) * 10 : '-'}</b></td>${[...s.a].map((x, i) => `<td class="${x === key[i] ? 'y' : 'x'}">${x === key[i] ? '✓' : x === '-' ? 'ריק' : '✗'}</td>`).join('')}<td>${s.m == null ? '' : esc(s.m) + (+s.lim > 30 ? ' (מתוך ' + esc(s.lim) + ')' : '')}</td><td>${new Date(s.ts).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</td><td><button class="btn sm alt" data-del="${id}">מחיקה</button></td></tr>`).join('')}
    </tbody></table></div>
+   ${rest.length ? `<div class="pub"><h3>תשובות שנשמרו בלי הגשה (${rest.length})</h3><p style="color:var(--mute);margin:4px 0">תלמידים שעדיין עונים, או שלא הצליחו לשלוח. "קבלה כהגשה" מכניסה את התשובות האחרונות שלהם לטבלה.</p>
+   <div class="tw"><table><thead><tr><th>כיתה</th><th>שם</th><th>ענו</th><th>עדכון אחרון</th><th></th></tr></thead><tbody>${rest.map((r, i) => `<tr><td>${esc(r.c)}</td><td>${esc(r.n)}</td><td>${[...r.a].filter(x => x !== '-').length} מתוך ${r.a.length}</td><td>${hhmm(r.ts)}${r.other ? ' <span class="x">יש הגשה אחרת בשם הזה</span>' : r.fin ? ' <span class="x">ניסו לשלוח</span>' : ''}</td><td>${r.other ? '' : `<button class="btn sm alt" data-rec="${i}">קבלה כהגשה</button>`}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
    <div class="pub" id="pub"></div></div>`;
   T.pub = null; drawPub(tq, key, score);
   $('#teacher').querySelectorAll('[data-tq]').forEach(b => b.onclick = () => renderT(b.dataset.tq, open));
   $('#tRe').onclick = loadT;
+  $('#teacher').querySelectorAll('[data-rec]').forEach(b => b.onclick = async () => {
+    const r = rest[b.dataset.rec];
+    if (!confirm(`לקבל את התשובות של ${r.n} כהגשה? אחרי זה לא תתקבל הגשה נוספת בשם הזה.`)) return;
+    try { await db.ref(`htq/${tq}/${await sha([tq, r.c, ...norm(r.n)].join('|'))}`).set({ n: r.n, c: r.c, a: r.a, ts: r.ts }); } catch { alert('לא הצלחתי לשמור. הבוחן צריך להיות פתוח בזמן הקבלה.'); }
+    loadT();
+  });
   $('#tSc').onclick = async () => {
     const o = {};
     $('#teacher').querySelectorAll('[data-sc]').forEach(x => { if (x.value) { const [h, m] = x.value.split(':'), t = new Date(); t.setHours(h, m, 0, 0); o[x.dataset.sc] = +t; } });
@@ -356,6 +387,7 @@ function renderT(tq, open) {
     } catch { $('#scMsg').textContent = 'השמירה נכשלה, נסו שוב'; }
   };
   $('#tTog').onclick = async () => {
+    if (!open[tq]) { await tUnlock('qopen/' + tq + '_d'); try { await db.ref('ht2027/qopen/' + tq + '_d').set(true); } finally { await tLock(); } }
     await tUnlock('qopen/' + tq);
     try { await db.ref('ht2027/qopen/' + tq).set(!open[tq]); } finally { await tLock(); }
     open[tq] = !open[tq]; renderT(tq, open);
