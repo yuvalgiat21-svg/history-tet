@@ -17,6 +17,7 @@ h1,h2,h3,h4,.top b{font-family:Rubik,Heebo,Arial,sans-serif}
 body[data-pg=read]{--h1:#7b2d1e;--h2:#c8693a;--emo:'📖'}
 body[data-pg=con]{--h1:#5e2a4f;--h2:#b0532a;--emo:'🧠'}
 body[data-pg=fig]{--h1:#9a4a16;--h2:#e0a43a;--emo:'🎭'}
+body[data-pg=vid]{--h1:#1f4b6e;--h2:#c8693a;--emo:'🎬'}
 body[data-pg=skl]{--h1:#2f5547;--h2:#8f9a46;--emo:'🛠️'}
 body[data-pg=grd]{--h1:#3c5a2c;--h2:#b8963a;--emo:'📊'}
 body[data-pg=quiz]{--h1:#8c1f2b;--h2:#d9783c;--emo:'📝'}

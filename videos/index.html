@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סרטונים: היסטוריה ט'</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../concepts/study.css?v=3">
+<style>
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.vid{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 22px -18px #7b2d1e44}
+.vid.on{grid-column:1/-1}
+.pic{all:unset;cursor:pointer;position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#e0a43a));font-size:52px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic::after{content:'▶';position:absolute;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#000000a6;color:#fff;font-size:22px;padding-inline-end:0;padding-left:4px}
+.pic:focus-visible{outline:4px solid #e0472b;outline-offset:-4px}
+.pic .len{position:absolute;z-index:1;bottom:8px;left:8px;background:#000000c4;color:#fff;border-radius:8px;padding:1px 9px;font:700 14px Heebo,sans-serif;direction:ltr}
+.pic .net{position:absolute;z-index:1;top:8px;right:8px;background:#fffffff0;color:#222;border-radius:999px;padding:1px 11px;font:700 12.5px Heebo,sans-serif}
+.play{background:#000;display:grid;justify-items:center}
+.play iframe{border:0;width:100%;aspect-ratio:16/9;max-height:76vh}
+.play.ig{background:var(--soft)}
+.play.ig iframe{max-width:400px;aspect-ratio:auto;height:min(720px,82vh);max-height:none;background:#fff}
+.vb{padding:12px 16px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.vb h3{font-size:18px}
+.vb p{margin:0;font-size:16px;line-height:1.5}
+.meta{margin-top:auto;padding-top:6px;color:var(--mute);font-size:14px;display:flex;gap:4px 12px;flex-wrap:wrap}
+.meta b{color:light-dark(var(--c),#dbe3ff)}
+.grp{margin-bottom:28px}
+.lock{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;color:var(--mute);margin-bottom:10px}
+.only{background:var(--soft);border-radius:12px;padding:8px 14px;margin:0 0 14px;font-weight:700}
+</style>
+<link rel="stylesheet" href="../theme.css?v=4">
+</head>
+<body data-pg="vid">
+<div class="top"><div class="wrap"><b>היסטוריה ט'</b><nav class="sub" aria-label="חומרי לימוד"><a href="../reading/">קריאה</a><a href="../concepts/">מושגים</a><a href="../figures/">דמויות</a><a href="./" aria-current="page">סרטונים</a><a href="../concepts/skills.html">מיומנויות</a></nav><a class="home" href="../">לאתר</a></div></div>
+<main><div class="wrap">
+ <div class="hero"><h1>סרטונים</h1><p>סרטונים קצרים על הדמויות והנושאים שלמדנו. לחצו על סרטון כדי לצפות</p></div>
+ <div class="tools"><input type="search" id="q" placeholder="חיפוש: ניוטון, נפוליאון..." aria-label="חיפוש סרטון"><span id="cnt" class="cnt"></span></div>
+ <nav class="chips" id="chips" aria-label="פרקים"></nav>
+ <div id="list"><p class="err">טוען...</p></div>
+</div></main>
+<script>
+// To add a video: add a line to videos.json (yt = YouTube id, ig = Instagram reel id). A chapter's videos show when the chapter opens.
+const UNITS = { intro: ['מבוא להיסטוריה', '#5b6b8c', '🔍'], sci: ['המהפכה המדעית והנאורות', '#2f7a6d', '🔭'], usa: ['המהפכה האמריקנית', '#b2452f', '🗽'], fr: ['המהפכה הצרפתית ונפוליאון', '#3d4fa3', '👑'], ind: ['המהפכה התעשייתית', '#7a5b2e', '🏭'], imp: ['אימפריאליזם', '#a06a12', '🌍'], ww1: ['מלחמת העולם הראשונה', '#4b5d3a', '🪖'] };
+const LANG = { he: 'בעברית', sub: 'באנגלית, כתוביות בעברית', dub: 'באנגלית, אפשר לבחור פסקול בעברית', en: 'באנגלית' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const len = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const P = new URLSearchParams(location.search), fig = P.get('f');
+// teacher preview: #preview, or signed in through admin.html in this tab
+const PREVIEW = location.hash === '#preview' || !!sessionStorage.getItem('vpw');
+let V = [], U = {}, cur = P.get('u') || 'all', figName = '';
+const isOpen = u => PREVIEW || !!(U[u] && U[u].open);
+const json = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); });
+Promise.all([json('videos.json'), json('../public.json')]).then(async ([d, pub]) => {
+  V = d.videos.map((v, i) => ({ ...v, i })); pub.units.forEach(u => U[u.id] = u);
+  if (fig) { const us = [...new Set(V.filter(v => v.fig.includes(fig)).map(v => v.unit))]; for (const u of us) { const f = await json('../figures/f-' + u + '.json').catch(() => null); const m = f && f.figures.find(x => x.id === fig); if (m) figName = m.name; } }
+  if (cur !== 'all' && !UNITS[cur]) cur = 'all';
+  $('#chips').innerHTML = `<button data-g="all">הכול</button>` + Object.keys(UNITS).filter(isOpen).map(u => `<button data-g="${u}" style="--c:${UNITS[u][1]}">${UNITS[u][0]}</button>`).join('');
+  $('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.g; draw(); } };
+  $('#q').oninput = draw; draw();
+}).catch(() => $('#list').innerHTML = '<p class="err">לא הצלחנו לטעון. נסו לרענן</p>');
+function card(v) {
+  const url = v.yt ? 'https://www.youtube.com/watch?v=' + v.yt : 'https://www.instagram.com/reel/' + v.ig + '/';
+  return `<article class="vid" data-i="${v.i}"><button class="pic" aria-label="צפייה: ${esc(v.title)}"><span aria-hidden="true">${UNITS[v.unit][2]}</span>${v.yt ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="net">${v.yt ? 'יוטיוב' : 'אינסטגרם'}</span><span class="len">${len(v.sec)}</span></button>
+   <div class="vb"><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p><div class="meta"><b>${LANG[v.lang]}</b><span>${esc(v.src)}</span><a href="${esc(url)}" target="_blank" rel="noopener">לא נפתח? לצפייה ב${v.yt ? 'יוטיוב' : 'אינסטגרם'}</a></div></div></article>`;
+}
+function draw() {
+  const q = $('#q').value.trim(); let n = 0;
+  document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === cur));
+  const body = Object.keys(UNITS).filter(u => cur === 'all' || u === cur).map(u => {
+    const vs = V.filter(v => v.unit === u && (!fig || v.fig.includes(fig)) && (!q || [v.title, v.desc, v.src].join(' ').includes(q)));
+    if (!isOpen(u)) return q || fig ? '' : `<div class="lock">🔒 <b>${UNITS[u][0]}</b>: הסרטונים ייפתחו עם הפרק${U[u] && U[u].start ? ', ב-' + U[u].start.split('-').reverse().slice(0, 2).map(Number).join('.') : ''}</div>`;
+    n += vs.length; if (!vs.length) return '';
+    return `<section class="grp" style="--c:${UNITS[u][1]}"><h2>${UNITS[u][0]}</h2><div class="vgrid">${vs.map(card).join('')}</div></section>`;
+  }).join('');
+  $('#list').innerHTML = (fig ? `<p class="only">סרטונים על ${esc(figName || 'הדמות')} · <a href="./">לכל הסרטונים</a></p>` : '') + (body || '<p class="err">לא נמצא סרטון כזה</p>');
+  $('#cnt').textContent = `${n} סרטונים`;
+}
+function stop() { document.querySelectorAll('.vid.on').forEach(el => el.outerHTML = card(V[el.dataset.i])); }
+$('#list').onclick = e => {
+  const b = e.target.closest('.pic'); if (!b) return;
+  const i = b.closest('.vid').dataset.i, v = V[i]; stop();
+  const el = document.querySelector(`.vid[data-i="${i}"]`); el.classList.add('on');
+  const src = v.yt ? `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&playsinline=1&hl=iw${v.lang === 'sub' ? '&cc_load_policy=1&cc_lang_pref=iw' : ''}` : `https://www.instagram.com/reel/${v.ig}/embed/`;
+  el.querySelector('.pic').outerHTML = `<div class="play${v.ig ? ' ig' : ''}"><iframe src="${esc(src)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  el.scrollIntoView({ block: 'nearest' });
+};
+</script>
+<script type="module" src="../helper/helper.js"></script>
+</body>
+</html>

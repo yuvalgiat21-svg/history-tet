@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="../theme.css?v=3">
 </head>
 <body data-pg="fig">
-<div class="top"><div class="wrap"><b>היסטוריה ט'</b><nav class="sub" aria-label="חומרי לימוד"><a href="../reading/">קריאה</a><a href="../concepts/">מושגים</a><a href="./" aria-current="page">דמויות</a><a href="../concepts/skills.html">מיומנויות</a></nav><a class="home" href="../">לאתר</a></div></div>
+<div class="top"><div class="wrap"><b>היסטוריה ט'</b><nav class="sub" aria-label="חומרי לימוד"><a href="../reading/">קריאה</a><a href="../concepts/">מושגים</a><a href="./" aria-current="page">דמויות</a><a href="../videos/">סרטונים</a><a href="../concepts/skills.html">מיומנויות</a></nav><a class="home" href="../">לאתר</a></div></div>
 <main><div class="wrap">
  <div class="hero"><h1>דמויות היסטוריות</h1><p>האנשים החשובים שלמדנו עליהם: מי הם, מה עשו ומה חשוב לזכור. לחצו על דמות כדי לפתוח</p></div>
  <div class="tools"><input type="search" id="q" placeholder="חיפוש דמות..." aria-label="חיפוש דמות"><span id="cnt" class="cnt"></span></div>
@@ -39,7 +39,7 @@ const UNITS = { intro: ['מבוא להיסטוריה', '#5b6b8c'], sci: ['המה
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-let F = [], cur = new URLSearchParams(location.search).get('u') || 'all';
+let VF = new Set(), F = [], cur = new URLSearchParams(location.search).get('u') || 'all';
 // Each unit's figures open with the unit (files of future units are released on their date)
 import('../vault/vfetch.js').then(V => Promise.all(Object.keys(UNITS).map(u => V.vjson('figures/f-' + u + '.json')))).then(ds => {
   F = ds.filter(Boolean).flatMap(d => d.figures); if (!F.length) throw 0;
@@ -48,8 +48,11 @@ import('../vault/vfetch.js').then(V => Promise.all(Object.keys(UNITS).map(u => V
   $('#chips').innerHTML = `<button data-g="all">הכול</button>` + used.map(u => `<button data-g="${u}" style="--c:${UNITS[u][1]}">${UNITS[u][0]}</button>`).join('');
   $('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.g; history.replaceState(null, '', cur === 'all' ? './' : '?u=' + cur); draw(); } };
   $('#q').oninput = draw; draw();
+  // figures that have a video on the videos page get a link to it
+  fetch('../videos/videos.json').then(r => r.json()).then(d => { d.videos.forEach(v => v.fig.forEach(x => VF.add(x))); document.querySelectorAll('.fig').forEach(el => { const i = el.id.slice(2); if (VF.has(i) && !el.querySelector('.vl')) el.querySelector('.body').insertAdjacentHTML('beforeend', vlink(i)); }); }).catch(() => {});
   const id = location.hash.slice(1); if (id) { const el = document.getElementById('f-' + id); if (el) { el.open = true; el.scrollIntoView(); } }
 }).catch(() => $('#list').innerHTML = '<p class="err">לא הצלחנו לטעון. נסו לרענן</p>');
+const vlink = i => `<p class="vl" style="margin:12px 0 0"><a class="btn" style="text-decoration:none" href="../videos/?f=${esc(i)}">🎬 סרטונים</a></p>`;
 function draw() {
   const q = $('#q').value.trim();
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === cur));
@@ -64,7 +67,7 @@ function draw() {
        ${(f.ideas || []).length ? `<ul>${f.ideas.map(i => `<li>${rich(i)}</li>`).join('')}</ul>` : ''}
        ${f.quote ? `<blockquote>"${esc(f.quote)}"${f.quoteBy ? `<cite>${esc(f.quoteBy)}</cite>` : ''}</blockquote>` : ''}
        ${f.link ? `<p style="margin:0 0 10px"><b>קשר:</b> ${rich(f.link)}</p>` : ''}
-       ${f.remember ? `<div class="rem">לזכור: ${rich(f.remember)}</div>` : ''}</div></details>`).join('') + `</div></section>`;
+       ${f.remember ? `<div class="rem">לזכור: ${rich(f.remember)}</div>` : ''}${VF.has(f.id) ? vlink(f.id) : ''}</div></details>`).join('') + `</div></section>`;
   }).join('') || '<p class="err">לא נמצאה דמות כזאת</p>';
   $('#cnt').textContent = `${n} דמויות`;
 }
