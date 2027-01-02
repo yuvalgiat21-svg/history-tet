@@ -554,6 +554,25 @@ html.print svg.wires .w1{display:none}
 
 
 
+
+/* סרטון ניוטון + בדיקת הסרטון */
+.nvid{--ga:#e2b65c;--gb:#6f9bff}
+.nvid .vwrap{position:absolute;left:150px;top:170px;width:500px;height:800px;border-radius:24px;overflow:hidden;background:#000;
+  border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 30px 80px -30px #000}
+.nvid .vwrap iframe{width:100%;height:100%;border:0;display:block}
+.nvid .vsrc{position:absolute;left:150px;width:500px;top:986px;text-align:center;font-size:26px;color:var(--muted)}
+.nvid .vsrc a{color:var(--gold)}
+.nvid .ask{position:absolute;right:130px;left:740px;top:190px;font-size:40px;font-weight:700;color:var(--gold);line-height:1.35}
+.nvid .cl{position:absolute;right:130px;left:740px;top:340px;display:flex;flex-direction:column;gap:24px}
+.nvid .cl p{position:relative;padding:28px 100px 28px 32px;font-size:36px;line-height:1.35}
+.nvid .cl b{position:absolute;right:34px;top:22px;font-size:42px;color:var(--gold)}
+.nchk{--ga:#6f9bff;--gb:#e2b65c}
+.nchk .rows{position:absolute;left:130px;right:130px;top:180px;display:flex;flex-direction:column;gap:22px}
+.nchk .row{position:relative;width:100%;display:grid;grid-template-columns:470px 210px 1fr;gap:32px;align-items:center;min-height:150px;padding:20px 34px}
+.nchk .row .q{font-size:34px;font-weight:700;line-height:1.3}
+.nchk .row .v{font-size:32px;font-weight:900;color:var(--c);text-align:center}
+.nchk .row .a{font-size:32px;line-height:1.35}
+.nchk .last{position:absolute;left:130px;right:130px;top:900px;text-align:center;font-size:38px;font-weight:700;color:var(--gold);line-height:1.35}
 </style>
 </head>
 <body>
@@ -703,6 +722,32 @@ html.print svg.wires .w1{display:none}
     <p class="b" data-g="4" style="--c:var(--sci)">בניגוד לגליליי, זכה לכבוד ולתואר אבירות.</p>
     <p class="ap b" data-g="5">(סיפור התפוח? אמיתותו מוטלת בספק).</p>
   </div>
+  <div class="notes"></div>
+</section>
+
+<section class="slide glow nvid" data-title="סרטון: ניוטון">
+  <h2 class="t">סרטון: המוח של ניוטון</h2>
+  <div class="vwrap no-advance"><iframe data-ig="DhnSQ_2jNaT" title="סרטון על אייזק ניוטון" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <p class="vsrc no-advance">באנגלית, כדקה. <a href="https://www.instagram.com/reel/DhnSQ_2jNaT/" target="_blank" rel="noopener">לא נפתח? לצפייה באינסטגרם</a></p>
+  <p class="ask">הסרטון טוען ארבע טענות. אילו מהן נכונות, ואיך אפשר לבדוק?</p>
+  <div class="cl">
+    <p class="card"><b>1</b>ניוטון עשה הכול בלי אוניברסיטה.</p>
+    <p class="card"><b>2</b>כששאלו אותו למה כוכבי הלכת נעים באליפסה, ענה: "לא יודע, אחזור אליכם".</p>
+    <p class="card"><b>3</b>הוא הניח את היסודות לכול לפני גיל 26.</p>
+    <p class="card"><b>4</b>הוא הוכיח שהאור הלבן מורכב מצבעים.</p>
+  </div>
+  <div class="notes"></div>
+</section>
+
+<section class="slide glow nchk" data-title="בודקים את הסרטון">
+  <h2 class="t">בואו נבדוק: מה נכון בסרטון?</h2>
+  <div class="rows">
+    <div class="row card b" data-g="1" style="--c:var(--church)"><span class="q">1. בלי אוניברסיטה</span><span class="v">לא נכון</span><span class="a">למד בקיימברידג' משנת <span class="en">1661</span>, ומשנת <span class="en">1669</span> היה שם פרופסור למתמטיקה.</span></div>
+    <div class="row card b" data-g="2" style="--c:var(--church)"><span class="q">2. "לא יודע, אחזור אליכם"</span><span class="v">לא נכון</span><span class="a">לפי עדות מהתקופה, כשהאסטרונום האלי שאל אותו ב-<span class="en">1684</span>, ניוטון ענה מיד: אליפסה, כבר חישבתי. הוא רק לא מצא את הדף.</span></div>
+    <div class="row card b" data-g="3" style="--c:var(--amber)"><span class="q">3. הכול לפני גיל 26</span><span class="v">נכון בחלקו</span><span class="a">את היסודות הניח ב-<span class="en">1665-1666</span>. ספרו הגדול, שבו חוקי התנועה והכבידה, יצא רק ב-<span class="en">1687</span>, כשהיה בן 44.</span></div>
+    <div class="row card b" data-g="4" style="--c:var(--sci)"><span class="q">4. האור הלבן מורכב מצבעים</span><span class="v">נכון</span><span class="a">הוא הראה זאת בניסויים במנסרה.</span></div>
+  </div>
+  <p class="last b" data-g="5">גם סרטון עם מאות אלפי צפיות הוא מקור. שואלים: מי אמר, ועל סמך מה?</p>
   <div class="notes"></div>
 </section>
 
@@ -868,6 +913,19 @@ html.print svg.wires .w1{display:none}
   <div class="notes"></div>
 </section>
 
+<script>
+(function(){
+  function sync(){
+    document.querySelectorAll('#stage iframe[data-ig]').forEach(function(f){
+      var on=f.closest('.slide').classList.contains('active');
+      if(on&&!f.getAttribute('src'))f.setAttribute('src','https://www.instagram.com/reel/'+f.dataset.ig+'/embed/');
+      else if(!on&&f.getAttribute('src'))f.removeAttribute('src');
+    });
+  }
+  document.addEventListener('deck:render',sync);
+  window.addEventListener('load',function(){setTimeout(sync,300);});
+})();
+</script>
 </div></div>
 <div id="bar" role="toolbar" aria-label="שליטה במצגת">
 <button data-act="next" title="הבא" aria-label="הבא"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
